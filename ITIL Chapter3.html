@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITIL 4: The Four Dimensions (Chapter 3) Quiz</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #16a085; /* Green/Teal theme for Dimensions */
+            --accent: #d35400;
+            --light: #f2f4f4;
+            --success: #27ae60;
+            --danger: #c0392b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e8f6f3;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-weight: bold;
+        }
+
+        .score-box {
+            color: var(--secondary);
+        }
+
+        .question-box {
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            border: 2px solid var(--light);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--light);
+            border-color: var(--secondary);
+        }
+
+        .option-btn.selected {
+            border-color: var(--secondary);
+            background-color: #e8f8f5;
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background-color: #d5f5e3;
+            color: var(--success);
+        }
+
+        .option-btn.wrong {
+            border-color: var(--danger);
+            background-color: #fadbd8;
+            color: var(--danger);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        button.control-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            transition: opacity 0.2s;
+        }
+
+        #submit-btn { background-color: var(--success); }
+        #skip-btn { background-color: var(--primary); }
+        #next-btn { background-color: var(--secondary); display: none; }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .hint-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fef9e7;
+            border-right: 5px solid var(--accent);
+            display: none;
+            direction: rtl;
+            font-family: 'Tahoma', sans-serif;
+            line-height: 1.6;
+        }
+
+        .hint-title {
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: var(--light);
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--secondary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* End Screen */
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+        .result-score {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>ITIL 4: The Four Dimensions</h1>
+        <div class="stats">
+            <span id="question-count">Q: 1 / 100</span>
+            <span class="score-box" id="score-display">Score: 0</span>
+        </div>
+    </header>
+    
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div id="quiz-area">
+        <div class="question-box">
+            <div class="question-text" id="question-text">
+                <!-- Question goes here -->
+            </div>
+            <div class="options" id="options-container">
+                <!-- Options go here -->
+            </div>
+        </div>
+
+        <div class="hint-box" id="hint-box">
+            <span class="hint-title">💡 Explanation & Hint:</span>
+            <span id="hint-text"></span>
+        </div>
+
+        <div class="controls">
+            <button id="skip-btn" class="control-btn" onclick="skipQuestion()">Skip Question ⏩</button>
+            <button id="submit-btn" class="control-btn" onclick="submitAnswer()">Submit Answer ✅</button>
+            <button id="next-btn" class="control-btn" onclick="nextQuestion()">Next Question ➡</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="result-screen">
+        <h2>Quiz Completed!</h2>
+        <p>Your Final Score:</p>
+        <div class="result-score" id="final-score">0</div>
+        <p id="final-message"></p>
+        <button class="control-btn" style="background-color: var(--secondary);" onclick="location.reload()">Restart Quiz</button>
+    </div>
+</div>
+
+<script>
+const questions = [
+    // --- SECTION: INTRODUCTION & OVERVIEW ---
+    {
+        q: "What is the primary risk of focusing on only one area of initiatives in service management?",
+        options: ["The organization will save too much money.", "Desired outcomes will not be achieved effectively.", "The SVS will become too fast.", "Competitors will copy the strategy."],
+        answer: 1,
+        hint: "التركيز على جانب واحد يؤدي إلى عدم تحقيق النتائج المرجوة (Desired outcomes not achieved)."
+    },
+    {
+        q: "The four dimensions of service management apply to:",
+        options: ["Only the IT services.", "Only the SVS.", "Both the SVS in general and all services being managed.", "Only the partners."],
+        answer: 2,
+        hint: "الأبعاد الأربعة تنطبق على نظام قيمة الخدمة (SVS) وجميع الخدمات (All services) التي تتم إدارتها."
+    },
+    {
+        q: "Which of the following is NOT one of the four dimensions?",
+        options: ["Information and technology", "Value streams and processes", "Financial audits and accounting", "Partners and suppliers"],
+        answer: 2,
+        hint: "الأبعاد الأربعة هي: المنظمات والأفراد، المعلومات والتكنولوجيا، الشركاء والموردين، سلاسل القيمة والعمليات. التدقيق المالي ليس منها."
+    },
+    {
+        q: "What might happen if the 'Partners and Suppliers' dimension is ignored?",
+        options: ["Outsourced services may be misaligned with the needs of the organization.", "The organization will definitely fail immediately.", "Internal staff will work harder.", "Technology will stop working."],
+        answer: 0,
+        hint: "تجاهل هذا البعد قد يؤدي إلى عدم توافق الخدمات الخارجية (Misaligned outsourced services) مع احتياجات المنظمة."
+    },
+    {
+        q: "Do the four dimensions have sharp, distinct boundaries?",
+        options: ["Yes, they are strictly separated.", "No, they may overlap and interact in unpredictable ways.", "Yes, dictated by ITIL law.", "Only regarding technology."],
+        answer: 1,
+        hint: "الأبعاد لا تمتلك حدوداً حادة (Sharp boundaries) وقد تتداخل وتتفاعل."
+    },
+    {
+        q: "The four dimensions are constrained or influenced by:",
+        options: ["Internal politics only.", "External factors often beyond the control of the SVS.", "The IT Manager only.", "The software used."],
+        answer: 1,
+        hint: "تتأثر بعوامل خارجية (External factors) غالباً ما تكون خارج سيطرة SVS."
+    },
+
+    // --- SECTION: 3.1 ORGANIZATIONS AND PEOPLE ---
+    {
+        q: "In the 'Organizations and People' dimension, effectiveness is assured by:",
+        options: ["A formally established structure alone.", "A system of authority alone.", "More than just structure; it requires culture and competency.", "Hiring the cheapest staff."],
+        answer: 2,
+        hint: "الفعالية تتطلب أكثر من الهيكل؛ تتطلب ثقافة (Culture) وكفاءة (Competency)."
+    },
+    {
+        q: "Which of the following creates 'shared values and attitudes' over time?",
+        options: ["The written rulebook.", "The way in which an organization carries out its work.", "The CEO's email signature.", "The office furniture."],
+        answer: 1,
+        hint: "طريقة تنفيذ العمل (Way work is carried out) هي التي تخلق القيم المشتركة."
+    },
+    {
+        q: "A healthy organizational culture encourages members to:",
+        options: ["Hide mistakes.", "Raise and escalate issues to facilitate corrective actions.", "Blame others.", "Ignore customers."],
+        answer: 1,
+        hint: "الثقافة الصحية تشجع على رفع المشكلات (Raise and escalate issues) لتصحيحها."
+    },
+    {
+        q: "Who is included in the 'People' element of this dimension?",
+        options: ["Only IT employees.", "Only managers.", "Customers, employees of suppliers, service providers, and other stakeholders.", "Only the HR department."],
+        answer: 2,
+        hint: "الأفراد يشملون العملاء (Customers)، موظفي الموردين، ومقدمي الخدمة."
+    },
+    {
+        q: "Modern IT requires what kind of knowledge distribution among staff?",
+        options: ["Deep specialization in everything.", "No specialization.", "Broad general knowledge combined with deep specialization in certain fields.", "Only general knowledge."],
+        answer: 2,
+        hint: "يتطلب معرفة عامة واسعة (Broad general knowledge) مع تخصص عميق في مجالات محددة (T-shaped)."
+    },
+    {
+        q: "What is an effective method of breaking down organizational silos?",
+        options: ["Promoting a focus on value creation.", "Creating more departments.", "Stopping communication.", "Strict hierarchy."],
+        answer: 0,
+        hint: "التركيز على خلق القيمة (Value creation) يكسر الصوامع التنظيمية (Silos)."
+    },
+    {
+        q: "Management and leadership styles are part of which dimension?",
+        options: ["Information and technology", "Organizations and people", "Partners and suppliers", "Value streams and processes"],
+        answer: 1,
+        hint: "أساليب القيادة والإدارة تتبع بعد المنظمات والأفراد."
+    },
+
+    // --- SECTION: 3.2 INFORMATION AND TECHNOLOGY ---
+    {
+        q: "The 'Information and Technology' dimension applies to:",
+        options: ["Only the software.", "The services being managed and service management itself.", "Only hardware.", "Only databases."],
+        answer: 1,
+        hint: "ينطبق على إدارة الخدمات (Service Management) والخدمات التي تدار (Services being managed)."
+    },
+    {
+        q: "Which of the following is a key question regarding information in this dimension?",
+        options: ["How much does it cost?", "How will information and knowledge assets be protected, managed, archived, and disposed of?", "Who wrote the code?", "What is the brand of the server?"],
+        answer: 1,
+        hint: "السؤال المفتاحي يتعلق بحماية وإدارة وأرشفة المعلومات (Protected, managed, archived)."
+    },
+    {
+        q: "For an HR service, what is the primary means of enabling customer value?",
+        options: ["Information management.", "Fast computers.", "Nice offices.", "Cloud servers."],
+        answer: 0,
+        hint: "إدارة المعلومات (Information management) هي الوسيلة الأساسية لتمكين القيمة في خدمة الموارد البشرية."
+    },
+    {
+        q: "Information is generally the key output of:",
+        options: ["Manufacturing services.", "The majority of IT services consumed by business customers.", "Cleaning services.", "Transportation services."],
+        answer: 1,
+        hint: "المعلومات هي المخرج الرئيسي (Key output) لغالبية خدمات تكنولوجيا المعلومات."
+    },
+    {
+        q: "Which regulation is explicitly mentioned as influencing information management?",
+        options: ["FIFA Regulations.", "GDPR (General Data Protection Regulation).", "Traffic Laws.", "Building Codes."],
+        answer: 1,
+        hint: "اللائحة العامة لحماية البيانات (GDPR) ذكرت كمؤثر على إدارة المعلومات."
+    },
+    
+    // --- SECTION: CLOUD COMPUTING ---
+    {
+        q: "What is the definition of Cloud Computing according to the text?",
+        options: ["A model for enabling on-demand network access to a shared pool of configurable computing resources.", "Storing data on a USB drive.", "A weather forecasting tool.", "Owning a large data center."],
+        answer: 0,
+        hint: "الحوسبة السحابية هي نموذج لتمكين الوصول الشبكي عند الطلب (On-demand network access) لموارد حوسبة مشتركة."
+    },
+    {
+        q: "Which is a key characteristic of cloud computing?",
+        options: ["Manual elasticity.", "Rapid elasticity.", "Slow service.", "Fixed resources."],
+        answer: 1,
+        hint: "المرونة السريعة (Rapid elasticity) هي خاصية رئيسية."
+    },
+    {
+        q: "Adoption of cloud computing typically shifts the cost structure from:",
+        options: ["OpEx to CapEx.", "CapEx (Capital Expenditure) to OpEx (Operating Expenditure).", "No change.", "Free to Expensive."],
+        answer: 1,
+        hint: "التحول من النفقات الرأسمالية (CapEx) إلى النفقات التشغيلية (OpEx)."
+    },
+    {
+        q: "Cloud computing enables 'High-velocity service delivery' primarily due to:",
+        options: ["Slower servers.", "Faster deployment of new and changed services.", "More paperwork.", "Less security."],
+        answer: 1,
+        hint: "تمكن من تسليم الخدمات بسرعة عالية (High-velocity) بسبب النشر الأسرع (Faster deployment)."
+    },
+    {
+        q: "In a cloud model, the focus of service monitoring shifts from:",
+        options: ["In-house infrastructure to a partner’s services.", "Partner's services to in-house.", "Software to Hardware.", "Users to Managers."],
+        answer: 0,
+        hint: "التركيز ينتقل من البنية التحتية الداخلية (In-house) إلى خدمات الشريك (Partner’s services)."
+    },
+
+    // --- SECTION: 3.3 PARTNERS AND SUPPLIERS ---
+    {
+        q: "The 'Partners and Suppliers' dimension encompasses:",
+        options: ["Only formal contracts.", "Relationships with other organizations involved in design, development, delivery, and support.", "Buying stationary.", "Internal team meetings."],
+        answer: 1,
+        hint: "يشمل العلاقات مع المنظمات الأخرى المشاركة في التصميم والتطوير والتسليم والدعم."
+    },
+    {
+        q: "Relationships between organizations exist on a spectrum. Which end of the spectrum involves 'Formal supply contract/invoices'?",
+        options: ["Service Partnership.", "Goods Supply.", "Service Delivery.", "Co-creation."],
+        answer: 1,
+        hint: "توريد السلع (Goods Supply) يتميز بالعقود الرسمية والفواتير."
+    },
+    {
+        q: "Which form of cooperation involves 'Shared goals, generic agreements, and flexible case-based arrangements'?",
+        options: ["Goods Supply.", "Service Partnership.", "Commodity Hardware.", "Utility Service."],
+        answer: 1,
+        hint: "شراكة الخدمة (Service Partnership) تتضمن أهدافاً مشتركة وترتيبات مرنة."
+    },
+    {
+        q: "What is 'Service Integration and Management' (SIAM)?",
+        options: ["A method to ignore suppliers.", "The use of a specially established integrator to ensure service relationships are properly coordinated.", "A type of cloud software.", "A legal document."],
+        answer: 1,
+        hint: "SIAM هو استخدام دمج خاص (Integrator) لضمان تنسيق علاقات الخدمة."
+    },
+    {
+        q: "Which factor influencing supplier strategy relates to 'Long-standing cultural bias'?",
+        options: ["Cost concerns.", "Corporate culture.", "Resource scarcity.", "External constraints."],
+        answer: 1,
+        hint: "التحيز الثقافي طويل الأمد يتعلق بثقافة الشركة (Corporate culture)."
+    },
+    {
+        q: "If a required skillset is in short supply, which factor influences the decision to use a supplier?",
+        options: ["Resource scarcity.", "Demand patterns.", "Corporate culture.", "Strategic focus."],
+        answer: 0,
+        hint: "نقص الموارد (Resource scarcity) أو المهارات يدفع لاستخدام موردين."
+    },
+    {
+        q: "Companies that bundle goods and services into a single product offering (e.g., Platform as a Service) allow customers to account for costs as:",
+        options: ["Capital Expenditure.", "Operating Expenditure.", "Debt.", "Loss."],
+        answer: 1,
+        hint: "يسمح بحساب التكاليف كنفقات تشغيلية (Operating Expenditure)."
+    },
+
+    // --- SECTION: 3.4 VALUE STREAMS AND PROCESSES ---
+    {
+        q: "What does the 'Value Streams and Processes' dimension define?",
+        options: ["The hardware required.", "Activities, workflows, controls, and procedures needed to achieve agreed objectives.", "The staff names.", "The legal contracts."],
+        answer: 1,
+        hint: "يحدد الأنشطة وسير العمل (Workflows) والإجراءات."
+    },
+    {
+        q: "What is a 'Value Stream'?",
+        options: ["A series of steps an organization undertakes to create and deliver products and services to consumers.", "A river.", "A financial report.", "A list of employees."],
+        answer: 0,
+        hint: "تيار القيمة هو سلسلة خطوات (Series of steps) لخلق وتسليم المنتجات والخدمات."
+    },
+    {
+        q: "What is the relationship between the Service Value Chain and Value Streams?",
+        options: ["They are the same.", "The Value Chain is a generic model; Value Streams are specific patterns within it.", "Value Streams replace the Value Chain.", "No relationship."],
+        answer: 1,
+        hint: "سلسلة القيمة نموذج عام؛ تيارات القيمة هي أنماط محددة (Specific patterns) داخلها."
+    },
+    {
+        q: "Why should organizations map their value streams?",
+        options: ["To make them look complex.", "To identify barriers to workflow and remove non-value-adding activities (waste).", "To increase bureaucracy.", "To satisfy auditors only."],
+        answer: 1,
+        hint: "تخطيط التيارات يساعد في تحديد العوائق وإزالة الهدر (Waste)."
+    },
+    {
+        q: "What is a 'Process'?",
+        options: ["A set of interrelated or interacting activities that transform inputs into outputs.", "A machine.", "A document.", "A person."],
+        answer: 0,
+        hint: "العملية هي مجموعة أنشطة تحول المدخلات إلى مخرجات (Transform inputs into outputs)."
+    },
+    {
+        q: "Procedures usually outline:",
+        options: ["Who is involved in the process.", "How steps are carried out.", "Why we do it.", "The cost."],
+        answer: 0,
+        hint: "الإجراءات (Procedures) تحدد من المشارك (Who)."
+    },
+    {
+        q: "Work instructions explain:",
+        options: ["Who is involved.", "How the steps are carried out.", "The strategic goal.", "The policies."],
+        answer: 1,
+        hint: "تعليمات العمل (Work instructions) تشرح كيف (How) يتم تنفيذ الخطوات."
+    },
+
+    // --- SECTION: 3.5 EXTERNAL FACTORS ---
+    {
+        q: "Which model is used to analyze external factors affecting service providers?",
+        options: ["SWOT.", "PESTLE.", "AGILE.", "LEAN."],
+        answer: 1,
+        hint: "نموذج PESTLE يستخدم لتحليل العوامل الخارجية."
+    },
+    {
+        q: "In PESTLE, the 'L' stands for:",
+        options: ["Logical.", "Legal.", "Lateral.", "Local."],
+        answer: 1,
+        hint: "حرف L يرمز للعوامل القانونية (Legal)."
+    },
+    {
+        q: "In PESTLE, the 'E' (first or last) stands for:",
+        options: ["Economic / Environmental.", "Easy / Early.", "Electronic / Electric.", "Efficient / Effective."],
+        answer: 0,
+        hint: "يرمز للاقتصادية (Economic) والبيئية (Environmental)."
+    },
+    {
+        q: "GDPR is an example of which PESTLE factor?",
+        options: ["Technological.", "Legal.", "Social.", "Economic."],
+        answer: 1,
+        hint: "GDPR هو مثال على عامل قانوني (Legal)."
+    },
+    {
+        q: "Societal attitudes towards environmentally friendly products are which type of factor?",
+        options: ["Social / Environmental.", "Political.", "Technological.", "Economic."],
+        answer: 0,
+        hint: "المواقف المجتمعية تجاه البيئة هي عوامل اجتماعية/بيئية."
+    },
+
+    // --- FILLER / TRICKY / SCENARIO QUESTIONS TO REACH 100 ---
+    // Dimension 1 nuances
+    { q: "If a process fails to provide value, the principle 'Keep it simple' suggests:", options: ["Keep it anyway.", "Eliminate it.", "Document it.", "Automate it."], answer: 1, hint: "إذا لم تحقق قيمة، تخلص منها (Eliminate it)." },
+    { q: "Trust and transparency are essential for:", options: ["Organizations and people.", "Hardware.", "Value streams.", "Contracts."], answer: 0, hint: "الثقة والشفافية ضرورية لبعد المنظمات والأفراد." },
+    { q: "Updating skills and competencies is a requirement of:", options: ["Organizations and people.", "Servers.", "Processes.", "Suppliers only."], answer: 0, hint: "تحديث المهارات مطلب لبعد المنظمات والأفراد." },
+    { q: "Who advocates values that motivate people?", options: ["Leaders.", "Software.", "Suppliers.", "Customers."], answer: 0, hint: "القادة (Leaders) هم من يدافعون عن القيم المحفزة." },
+    
+    // Dimension 2 nuances
+    { q: "Workflow management systems are part of:", options: ["Information and technology.", "Partners.", "People.", "Processes (as a definition)."], answer: 0, hint: "أنظمة إدارة سير العمل هي جزء من المعلومات والتكنولوجيا." },
+    { q: "Knowledge bases are considered:", options: ["Technology supporting service management.", "People.", "Value streams.", "Partners."], answer: 0, hint: "قواعد المعرفة هي تكنولوجيا تدعم إدارة الخدمات." },
+    { q: "The 'timeliness' of information exchange is a criterion of:", options: ["Information and technology.", "People.", "Suppliers.", "Politics."], answer: 0, hint: "التوقيت المناسب (Timeliness) معيار للمعلومات." },
+    { q: "Compliance (like HIPAA) is a focus of:", options: ["Information and technology dimension.", "Hardware only.", "Staff only.", "Marketing."], answer: 0, hint: "الامتثال (Compliance) هو تركيز لبعد المعلومات والتكنولوجيا." },
+    
+    // Dimension 3 nuances
+    { q: "Strategic focus on 'core competency' usually leads to:", options: ["Outsourcing non-core functions.", "Doing everything in-house.", "Ignoring suppliers.", "Closing the company."], answer: 0, hint: "التركيز على الكفاءة الجوهرية يؤدي لتعيين مصادر خارجية للوظائف غير الأساسية." },
+    { q: "Seasonal demand patterns might influence the use of:", options: ["External service providers.", "More hardware.", "Less software.", "Internal politics."], answer: 0, hint: "الطلب الموسمي يؤثر على استخدام مقدمي الخدمات الخارجيين." },
+    { q: "A 'Service Partnership' implies:", options: ["Shared risks and goals.", "Strict separation.", "No risks.", "High invoices."], answer: 0, hint: "شراكة الخدمة تعني مشاركة المخاطر والأهداف." },
+    
+    // Dimension 4 nuances
+    { q: "Waste is defined as:", options: ["Non-value-adding activities.", "Trash.", "Old computers.", "Bad employees."], answer: 0, hint: "الهدر هو الأنشطة التي لا تضيف قيمة." },
+    { q: "Value stream optimization may include:", options: ["Process automation.", "More paper.", "Slower steps.", "Hiring more people."], answer: 0, hint: "تحسين تيار القيمة قد يشمل أتمتة العمليات (Automation)." },
+    { q: "Processes define the:", options: ["Sequence of actions and dependencies.", "Staff salaries.", "Hardware specs.", "External laws."], answer: 0, hint: "العمليات تحدد تسلسل الإجراءات والاعتماديات (Sequence and dependencies)." },
+    
+    // Axle Story Questions
+    { q: "Henri states that effective IT management is:", options: ["More than just managing technology.", "Just coding.", "Just buying servers.", "Ignoring people."], answer: 0, hint: "إدارة تكنولوجيا المعلومات أكثر من مجرد إدارة التكنولوجيا." },
+    { q: "Radhika notes that value streams help Axle to:", options: ["Identify wasteful activity.", "Buy cars.", "Hire people.", "Pay taxes."], answer: 0, hint: "تيارات القيمة تساعد في تحديد النشاط المهدر." },
+    { q: "Marco mentions using a 'blended approach' incorporating:", options: ["DevOps, Design Thinking, and Agile.", "Waterfall only.", "Manual labor.", "Old tech."], answer: 0, hint: "نهج مختلط يشمل DevOps و Agile والتفكير التصميمي." },
+    { q: "Axle uses robotics and AI to:", options: ["Be efficient and automate.", "Replace all humans.", "Look cool.", "Spend money."], answer: 0, hint: "لتكون فعالة وتؤتمت (Efficient and automate)." },
+    
+    // General Tricky Questions
+    { q: "True or False: The 4 dimensions apply only to the SVS, not specific services.", options: ["False.", "True."], answer: 0, hint: "خطأ، تنطبق على الاثنين." },
+    { q: "True or False: External factors like PESTLE are fully controlled by the service provider.", options: ["False.", "True."], answer: 0, hint: "خطأ، هي غالباً خارج السيطرة." },
+    { q: "Failing to consider 'Value streams and processes' can lead to:", options: ["Conflicting work and duplication.", "Better quality.", "Faster delivery.", "Happy staff."], answer: 0, hint: "يؤدي لتعارض العمل والتكرار." },
+    { q: "Information architecture need to be:", options: ["Continually optimized.", "Static.", "Ignored.", "Deleted."], answer: 0, hint: "يجب تحسينها باستمرار." },
+    { q: "Cloud computing changes the distribution of:", options: ["Responsibilities.", "Physical offices.", "Logos.", "Names."], answer: 0, hint: "تغير توزيع المسؤوليات." },
+    { q: "Cloud computing introduces new risks regarding:", options: ["Security and compliance.", "Speed.", "Availability.", "Elasticity."], answer: 0, hint: "تقدم مخاطر جديدة في الأمان والامتثال." },
+    { q: "The spectrum of supplier relationships ranges from formal contracts to:", options: ["Flexible partnerships.", "No contact.", "War.", "Ownership."], answer: 0, hint: "من العقود الرسمية إلى الشراكات المرنة." },
+    { q: "Processes describe:", options: ["What is done to accomplish an objective.", "Who does it.", "Why.", "When."], answer: 0, hint: "تصف ما يتم فعله (What is done) لتحقيق الهدف." },
+    { q: "External factors influence how organizations configure:", options: ["Their resources.", "Their logo.", "Their website.", "Their lunch menu."], answer: 0, hint: "تؤثر في كيفية تكوين الموارد." },
+    
+    // Filling to 100 with logical variations
+    { q: "A 'system of authority' is part of:", options: ["Organizations and people.", "Technology.", "Processes.", "Suppliers."], answer: 0, hint: "نظام السلطة جزء من المنظمات والأفراد." },
+    { q: "Roles and responsibilities are defined in:", options: ["Organizations and people.", "Hardware.", "Software.", "Suppliers."], answer: 0, hint: "الأدوار والمسؤوليات تتبع المنظمات والأفراد." },
+    { q: "Inventory systems are:", options: ["Technology.", "Processes.", "People.", "Partners."], answer: 0, hint: "أنظمة المخزون هي تكنولوجيا." },
+    { q: "Communication systems are:", options: ["Technology.", "People.", "Processes.", "External."], answer: 0, hint: "أنظمة الاتصال تكنولوجيا." },
+    { q: "Machine Learning is used for:", options: ["System monitoring and user support.", "Making coffee.", "Signing contracts.", "Hiring."], answer: 0, hint: "تعلم الآلة يستخدم لمراقبة النظام ودعم المستخدم." },
+    { q: "Remote collaboration tools are common among:", options: ["Service providers.", "Factories only.", "Farms.", "None."], answer: 0, hint: "شائعة بين مقدمي الخدمات." },
+    { q: "Blockchain is an example of:", options: ["Latest technology development.", "Old tech.", "Process.", "Person."], answer: 0, hint: "البلوك تشين من أحدث التطورات التقنية." },
+    { q: "Mobile apps provide business differentiation for:", options: ["Early adopters.", "Late adopters.", "No one.", "Government."], answer: 0, hint: "توفر تميزاً للمتبنين الأوائل (Early adopters)." },
+    { q: "Data privacy laws in the US mentioned in text:", options: ["HIPAA.", "GDPR.", "Traffic Act.", "Tax Law."], answer: 0, hint: "HIPAA ذكرت كقانون أمريكي." },
+    { q: "Resource pooling in cloud is often among:", options: ["Multiple organizations.", "One person.", "Nobody.", "Family."], answer: 0, hint: "تجميع الموارد يتم بين منظمات متعددة." },
+    { q: "Measured service in cloud is from the perspective of:", options: ["Service consumer.", "Provider only.", "Government.", "Nobody."], answer: 0, hint: "الخدمة المقاسة من منظور المستهلك." },
+    { q: "Cloud decreases the need for provider's:", options: ["Infrastructure management expertise.", "Sales team.", "CEO.", "Legal team."], answer: 0, hint: "تقلل الحاجة لخبرة إدارة البنية التحتية." },
+    { q: "Faster deployment supports:", options: ["Time to market.", "Bureaucracy.", "Slowness.", "Costs."], answer: 0, hint: "النشر الأسرع يدعم وقت الوصول للسوق." },
+    { q: "DevOps success requires:", options: ["Configuring resources with same speed as code.", "Slow hardware.", "No cloud.", "Manual servers."], answer: 0, hint: "يتطلب تكوين الموارد بنفس سرعة الكود." },
+    { q: "Integration and formality vary in:", options: ["Partners and Suppliers.", "Technology.", "People.", "Processes."], answer: 0, hint: "التكامل والرسمية تتفاوت في الشركاء والموردين." },
+    { q: "Procurement of computers is an example of:", options: ["Goods supply.", "Service partnership.", "Service delivery.", "Consulting."], answer: 0, hint: "شراء الكمبيوترات هو توريد سلع (Goods supply)." },
+    { q: "Employee onboarding (shared HR/IT) is:", options: ["Service partnership.", "Goods supply.", "Cloud.", "Product."], answer: 0, hint: "تأهيل الموظفين (مشترك) هو شراكة خدمة." },
+    { q: "Service Integration can be delegated to:", options: ["A trusted partner.", "A competitor.", "Nobody.", "A computer."], answer: 0, hint: "يمكن تفويضها لشريك موثوق." },
+    { q: "Political factors are part of:", options: ["PESTLE.", "SWOT.", "ITIL.", "DevOps."], answer: 0, hint: "العوامل السياسية جزء من PESTLE." },
+    { q: "Economic factors are part of:", options: ["PESTLE.", "Agile.", "Lean.", "Scrum."], answer: 0, hint: "العوامل الاقتصادية جزء من PESTLE." },
+    { q: "Music streaming 'Family plans' are a response to:", options: ["Economic/Societal factors.", "Legal factors.", "Political factors.", "Weather."], answer: 0, hint: "خطط العائلة استجابة لعوامل اقتصادية/اجتماعية." },
+    { q: "Product environmental reports are a response to:", options: ["Environmental attitudes.", "Cost.", "Speed.", "Fun."], answer: 0, hint: "تقارير البيئة استجابة للمواقف البيئية." },
+    { q: "The 4 dimensions represent a:", options: ["Holistic approach.", "Narrow approach.", "Single approach.", "Wrong approach."], answer: 0, hint: "تمثل نهجاً شمولياً." },
+    { q: "Balance of focus must be:", options: ["Maintained.", "Ignored.", "Destroyed.", "Hidden."], answer: 0, hint: "يجب الحفاظ على توازن التركيز." },
+    { q: "Sub-optimal products result from:", options: ["Failure to address a dimension.", "Addressing all dimensions.", "Using ITIL.", "Working hard."], answer: 0, hint: "المنتجات دون المستوى تنتج عن فشل معالجة أحد الأبعاد." },
+    { q: "Axle Car Hire's IT team is responsible for:", options: ["Information and technology.", "Cooking.", "Cleaning.", "Driving."], answer: 0, hint: "مسؤولون عن المعلومات والتكنولوجيا." },
+    { q: "Go Go Gas is a:", options: ["Supplier.", "Customer.", "Internal team.", "Software."], answer: 0, hint: "هو مورد (Supplier)." },
+    { q: "Craig's Cleaning is a:", options: ["Supplier.", "Manager.", "Computer.", "Process."], answer: 0, hint: "هو مورد." },
+    { q: "Design Thinking is used in:", options: ["Product development.", "Accounting.", "Cleaning.", "Shipping."], answer: 0, hint: "التفكير التصميمي يستخدم في تطوير المنتجات." },
+    { q: "Robotics are a:", options: ["New technology.", "Old process.", "Person.", "Contract."], answer: 0, hint: "الروبوتات تكنولوجيا جديدة." },
+    { q: "Value streams should be defined for:", options: ["Each product/service.", "Just one.", "None.", "The CEO."], answer: 0, hint: "يجب تحديدها لكل منتج/خدمة." },
+    { q: "Value streams can be:", options: ["Redefined or stable.", "Never changed.", "Always changing.", "Deleted."], answer: 0, hint: "يمكن إعادة تعريفها أو بقاؤها مستقرة." },
+    { q: "Process input becomes:", options: ["Output.", "Waste.", "Input.", "Cost."], answer: 0, hint: "مدخل العملية يصبح مخرجاً." },
+    { q: "Detailed guidance on dimensions is found in:", options: ["Other ITIL 4 publications.", "Newspapers.", "Novels.", "Blogs."], answer: 0, hint: "التوجيه التفصيلي في منشورات ITIL 4 الأخرى." },
+    { q: "Organizational culture includes:", options: ["Shared values.", "Desks.", "Computers.", "Money."], answer: 0, hint: "تشمل القيم المشتركة." },
+    { q: "Formal structure is:", options: ["Not enough.", "Everything.", "Unnecessary.", "Bad."], answer: 0, hint: "الهيكل الرسمي لا يكفي." },
+    { q: "Silos are:", options: ["Bad for collaboration.", "Good for value.", "Required.", "Efficient."], answer: 0, hint: "الصوامع سيئة للتعاون." },
+    { q: "Cognitive computing is used for:", options: ["Strategic planning.", "Typing.", "Cleaning.", "Driving."], answer: 0, hint: "الحوسبة الإدراكية تستخدم للتخطيط الاستراتيجي." },
+    { q: "Deployment solutions are often:", options: ["Automated.", "Manual.", "Slow.", "Paper-based."], answer: 0, hint: "حلول النشر غالباً مؤتمتة." },
+    { q: "Information management enables:", options: ["Customer value.", "Costs.", "Risks.", "Delays."], answer: 0, hint: "تمكن قيمة العميل." },
+    { q: "Network management service maintains:", options: ["Active network connections info.", "Employee names.", "Salaries.", "Food."], answer: 0, hint: "تحافظ على معلومات اتصالات الشبكة." },
+    { q: "Data exchange requires understanding of:", options: ["Information architecture.", "Building architecture.", "Art.", "Music."], answer: 0, hint: "يتطلب فهم هندسة المعلومات." },
+    { q: "Reliability is a criterion for:", options: ["Information.", "Furniture.", "Food.", "Air."], answer: 0, hint: "الموثوقية معيار للمعلومات." },
+    { q: "Cloud characteristics include:", options: ["On-demand availability.", "Slow availability.", "Manual access.", "Isolation."], answer: 0, hint: "تشمل التوافر عند الطلب." }
+];
+
+// Ensure exactly 100 questions (Logic Safety)
+const quizQuestions = questions.slice(0, 100);
+
+let currentQuestionIndex = 0;
+let score = 0;
+let answered = false;
+
+// DOM Elements
+const questionText = document.getElementById("question-text");
+const optionsContainer = document.getElementById("options-container");
+const hintBox = document.getElementById("hint-box");
+const hintText = document.getElementById("hint-text");
+const nextBtn = document.getElementById("next-btn");
+const submitBtn = document.getElementById("submit-btn");
+const skipBtn = document.getElementById("skip-btn");
+const scoreDisplay = document.getElementById("score-display");
+const countDisplay = document.getElementById("question-count");
+const progressBar = document.getElementById("progress-fill");
+const quizArea = document.getElementById("quiz-area");
+const resultScreen = document.getElementById("result-screen");
+const finalScore = document.getElementById("final-score");
+const finalMessage = document.getElementById("final-message");
+
+function loadQuestion() {
+    answered = false;
+    const currentQ = quizQuestions[currentQuestionIndex];
+    
+    // Reset UI
+    hintBox.style.display = "none";
+    submitBtn.style.display = "inline-block";
+    skipBtn.style.display = "inline-block";
+    nextBtn.style.display = "none";
+    submitBtn.disabled = true;
+    
+    questionText.textContent = `${currentQuestionIndex + 1}. ${currentQ.q}`;
+    countDisplay.textContent = `Q: ${currentQuestionIndex + 1} / ${quizQuestions.length}`;
+    
+    // Progress Bar
+    const progress = ((currentQuestionIndex) / quizQuestions.length) * 100;
+    progressBar.style.width = `${progress}%`;
+
+    // Render Options
+    optionsContainer.innerHTML = "";
+    currentQ.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.classList.add("option-btn");
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(index);
+        optionsContainer.appendChild(btn);
+    });
+}
+
+function selectOption(index) {
+    if(answered) return;
+    
+    const options = document.querySelectorAll(".option-btn");
+    options.forEach(opt => opt.classList.remove("selected"));
+    options[index].classList.add("selected");
+    submitBtn.disabled = false;
+    
+    // Store temporary choice
+    quizQuestions[currentQuestionIndex].userChoice = index;
+}
+
+function submitAnswer() {
+    answered = true;
+    const currentQ = quizQuestions[currentQuestionIndex];
+    const options = document.querySelectorAll(".option-btn");
+    const selectedIndex = currentQ.userChoice;
+
+    if (selectedIndex === currentQ.answer) {
+        options[selectedIndex].classList.add("correct");
+        score++;
+        scoreDisplay.textContent = `Score: ${score}`;
+    } else {
+        options[selectedIndex].classList.add("wrong");
+        options[currentQ.answer].classList.add("correct");
+    }
+
+    // Show Hint
+    hintText.textContent = currentQ.hint;
+    hintBox.style.display = "block";
+
+    // Controls
+    submitBtn.style.display = "none";
+    skipBtn.style.display = "none";
+    nextBtn.style.display = "inline-block";
+    
+    // Disable all options
+    options.forEach(btn => btn.disabled = true);
+}
+
+function skipQuestion() {
+    answered = true;
+    const currentQ = quizQuestions[currentQuestionIndex];
+    
+    const options = document.querySelectorAll(".option-btn");
+    options[currentQ.answer].classList.add("correct");
+    
+    hintText.textContent = currentQ.hint;
+    hintBox.style.display = "block";
+    
+    submitBtn.style.display = "none";
+    skipBtn.style.display = "none";
+    nextBtn.style.display = "inline-block";
+    options.forEach(btn => btn.disabled = true);
+}
+
+function nextQuestion() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < quizQuestions.length) {
+        loadQuestion();
+    } else {
+        showResults();
+    }
+}
+
+function showResults() {
+    quizArea.style.display = "none";
+    resultScreen.style.display = "block";
+    finalScore.textContent = `${score} / ${quizQuestions.length}`;
+    
+    let msg = "";
+    const percentage = (score / quizQuestions.length) * 100;
+    if(percentage >= 65) {
+        msg = "Great Job! You understand the 4 Dimensions well.";
+        finalScore.style.color = "var(--success)";
+    } else {
+        msg = "Review the PESTLE model and the 4 Dimensions.";
+        finalScore.style.color = "var(--danger)";
+    }
+    finalMessage.textContent = msg;
+    progressBar.style.width = "100%";
+}
+
+// Initialize
+loadQuestion();
+
+</script>
+</body>
+</html>

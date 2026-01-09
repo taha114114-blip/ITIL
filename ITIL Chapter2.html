@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITIL 4: Key Concepts & Guiding Principles (100 Questions)</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #8e44ad; /* Changed color scheme for Part 2 */
+            --accent: #f1c40f;
+            --light: #f4f6f7;
+            --success: #27ae60;
+            --danger: #c0392b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eaeded;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-weight: bold;
+        }
+
+        .score-box {
+            color: var(--secondary);
+        }
+
+        .question-box {
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            border: 2px solid var(--light);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--light);
+            border-color: var(--secondary);
+        }
+
+        .option-btn.selected {
+            border-color: var(--secondary);
+            background-color: #f5eef8;
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background-color: #d5f5e3;
+            color: var(--success);
+        }
+
+        .option-btn.wrong {
+            border-color: var(--danger);
+            background-color: #fadbd8;
+            color: var(--danger);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        button.control-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            transition: opacity 0.2s;
+        }
+
+        #submit-btn { background-color: var(--success); }
+        #skip-btn { background-color: var(--primary); }
+        #next-btn { background-color: var(--secondary); display: none; }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .hint-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff8e1;
+            border-right: 5px solid var(--accent);
+            display: none;
+            direction: rtl;
+            font-family: 'Tahoma', sans-serif;
+            line-height: 1.6;
+        }
+
+        .hint-title {
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: var(--light);
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--secondary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* End Screen */
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+        .result-score {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>ITIL 4 Concepts & Principles</h1>
+        <div class="stats">
+            <span id="question-count">Q: 1 / 100</span>
+            <span class="score-box" id="score-display">Score: 0</span>
+        </div>
+    </header>
+    
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div id="quiz-area">
+        <div class="question-box">
+            <div class="question-text" id="question-text">
+                <!-- Question goes here -->
+            </div>
+            <div class="options" id="options-container">
+                <!-- Options go here -->
+            </div>
+        </div>
+
+        <div class="hint-box" id="hint-box">
+            <span class="hint-title">💡 Explanation & Hint:</span>
+            <span id="hint-text"></span>
+        </div>
+
+        <div class="controls">
+            <button id="skip-btn" class="control-btn" onclick="skipQuestion()">Skip Question ⏩</button>
+            <button id="submit-btn" class="control-btn" onclick="submitAnswer()">Submit Answer ✅</button>
+            <button id="next-btn" class="control-btn" onclick="nextQuestion()">Next Question ➡</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="result-screen">
+        <h2>Quiz Completed!</h2>
+        <p>Your Final Score:</p>
+        <div class="result-score" id="final-score">0</div>
+        <p id="final-message"></p>
+        <button class="control-btn" style="background-color: var(--secondary);" onclick="location.reload()">Restart Quiz</button>
+    </div>
+</div>
+
+<script>
+const questions = [
+    // --- SECTION: VALUE & CO-CREATION ---
+    {
+        q: "In ITIL 4, how is 'Value' primarily defined?",
+        options: ["The amount of money a customer pays.", "The perceived benefits, usefulness, and importance of something.", "The total cost of hardware.", "The profit margin of the provider."],
+        answer: 1,
+        hint: "القيمة (Value) تعرف بأنها الفوائد المتصورة (Perceived benefits) والفائدة والأهمية."
+    },
+    {
+        q: "Historically, IT focused on 'delivering' value. How does ITIL 4 describe the generation of value?",
+        options: ["Value Delivery.", "Value Manufacturing.", "Value Co-creation.", "Value Dictation."],
+        answer: 2,
+        hint: "في ITIL 4، يتم التركيز على الخلق المشترك للقيمة (Value Co-creation) بين مقدم الخدمة والمستهلك."
+    },
+    {
+        q: "Who are the essential stakeholders in value co-creation?",
+        options: ["Only the Service Provider.", "Only the Service Consumer.", "The Service Provider, Service Consumer, and other stakeholders.", "The Government and the Taxpayer."],
+        answer: 2,
+        hint: "الخلق المشترك يتطلب مقدم الخدمة (Provider) ومستهلك الخدمة (Consumer) وأصحاب مصلحة آخرين."
+    },
+    {
+        q: "Which concept describes a tangible or intangible deliverable of an activity?",
+        options: ["Outcome", "Output", "Value", "Risk"],
+        answer: 1,
+        hint: "المخرجات (Output) هي التسليمات الملموسة أو غير الملموسة لنشاط ما."
+    },
+    {
+        q: "Which concept describes a result for a stakeholder enabled by one or more outputs?",
+        options: ["Output", "Outcome", "Plan", "Budget"],
+        answer: 1,
+        hint: "النتائج (Outcome) هي النتيجة التي يتم تمكينها بواسطة المخرجات."
+    },
+    {
+        q: "A wedding photographer delivers photos (Output). The couple's happy memories are the:",
+        options: ["Service Action.", "Outcome.", "Risk.", "Cost."],
+        answer: 1,
+        hint: "الذكريات السعيدة هي النتيجة (Outcome) التي تحققت من الصور."
+    },
+    {
+        q: "Which statement about Value is TRICKY but TRUE?",
+        options: ["Value is objective and the same for everyone.", "Value is subjective.", "Value is determined solely by the provider.", "Value is only financial."],
+        answer: 1,
+        hint: "القيمة ذاتية (Subjective)، أي تختلف من شخص لآخر."
+    },
+
+    // --- SECTION: STAKEHOLDERS (Sponsor, Customer, User) ---
+    {
+        q: "Which role authorizes the budget for service consumption?",
+        options: ["User", "Customer", "Sponsor", "Supplier"],
+        answer: 2,
+        hint: "الراعي (Sponsor) هو الذي يفوض الميزانية (Authorizes budget)."
+    },
+    {
+        q: "Which role defines the requirements for a service and takes responsibility for the outcomes?",
+        options: ["User", "Customer", "Sponsor", "Developer"],
+        answer: 1,
+        hint: "العميل (Customer) يحدد المتطلبات ويتحمل مسؤولية النتائج."
+    },
+    {
+        q: "Which role actually uses the services?",
+        options: ["Sponsor", "Customer", "User", "Manager"],
+        answer: 2,
+        hint: "المستخدم (User) هو الشخص الذي يستخدم الخدمات فعلياً."
+    },
+    {
+        q: "Can one person hold the roles of User, Customer, and Sponsor simultaneously?",
+        options: ["No, it is illegal in ITIL.", "Yes, for example, a private individual purchasing a phone plan.", "No, they must be separate departments.", "Only in large enterprises."],
+        answer: 1,
+        hint: "نعم، يمكن لشخص واحد لعب جميع الأدوار (User, Customer, Sponsor)."
+    },
+
+    // --- SECTION: SERVICE OFFERINGS ---
+    {
+        q: "What is a 'Service Offering'?",
+        options: ["A formal description of one or more services, designed to address the needs of a target consumer group.", "A discount coupon.", "A strict contract.", "A hardware manual."],
+        answer: 0,
+        hint: "عرض الخدمة (Service Offering) هو وصف رسمي لخدمة أو أكثر لتلبية احتياجات مجموعة مستهلكين."
+    },
+    {
+        q: "Which component of a Service Offering involves the transfer of ownership to the consumer?",
+        options: ["Access to Resources", "Service Actions", "Goods", "Advice"],
+        answer: 2,
+        hint: "السلع (Goods) تتضمن نقل الملكية (Transfer of ownership) للمستهلك."
+    },
+    {
+        q: "Which component of a Service Offering allows a consumer to use something without owning it?",
+        options: ["Goods", "Access to Resources", "Outcomes", "Production"],
+        answer: 1,
+        hint: "الوصول إلى الموارد (Access to Resources) يتيح الاستخدام دون نقل الملكية (مثل الترخيص أو السحابة)."
+    },
+    {
+        q: "Which component describes actions performed by the service provider according to an agreement?",
+        options: ["Goods", "Service Actions", "Hardware", "Software"],
+        answer: 1,
+        hint: "إجراءات الخدمة (Service Actions) هي أفعال يقوم بها المزود (Performed by provider)."
+    },
+    {
+        q: "A mobile phone sold to an employee is a ____. The network connection provided is ____.",
+        options: ["Service Action; Good", "Good; Access to Resources", "Access; Good", "Output; Input"],
+        answer: 1,
+        hint: "الهاتف هو سلعة (Good)، والشبكة هي وصول للموارد (Access to Resources)."
+    },
+
+    // --- SECTION: SERVICE RELATIONSHIPS ---
+    {
+        q: "Service Provisioning includes which of the following?",
+        options: ["Using the service.", "Management of the provider's resources to deliver the service.", "Paying for the service.", "Requesting the service."],
+        answer: 1,
+        hint: "توفير الخدمة (Service Provisioning) يشمل إدارة موارد المزود لتقديم الخدمة."
+    },
+    {
+        q: "Service Consumption includes which of the following activities?",
+        options: ["Management of the consumer's resources needed to use the service.", "Configuring the server.", "Writing the code.", "Selling the service."],
+        answer: 0,
+        hint: "استهلاك الخدمة (Service Consumption) يشمل إدارة موارد المستهلك اللازمة لاستخدام الخدمة."
+    },
+    {
+        q: "What is 'Service Relationship Management'?",
+        options: ["Joint activities performed by a service provider and a service consumer to ensure continual value co-creation.", "The provider telling the consumer what to do.", "Sending invoices only.", "Managing servers."],
+        answer: 0,
+        hint: "إدارة علاقات الخدمة هي أنشطة مشتركة (Joint activities) لضمان استمرار خلق القيمة."
+    },
+
+    // --- SECTION: DEFINITION OF SERVICE (Tricky) ---
+    {
+        q: "What is the official ITIL 4 definition of a Service?",
+        options: ["A means of enabling value co-creation by facilitating outcomes that customers want to achieve, without the customer having to manage specific costs and risks.", "A piece of software installed on a computer.", "Any act performed for money.", "Technical support."],
+        answer: 0,
+        hint: "الخدمة وسيلة لتمكين خلق القيمة بتسهيل النتائج (Facilitating outcomes) دون أن يدير العميل التكاليف والمخاطر المحددة."
+    },
+    {
+        q: "In the definition of Service, what does the provider remove from the customer?",
+        options: ["All responsibility.", "Specific costs and risks.", "The outcomes.", "The value."],
+        answer: 1,
+        hint: "المزود يزيل التكاليف والمخاطر المحددة (Specific costs and risks) عن العميل."
+    },
+
+    // --- SECTION: UTILITY & WARRANTY ---
+    {
+        q: "Utility is often described as:",
+        options: ["Fit for use.", "Fit for purpose.", "Fit for budget.", "Fit for timeline."],
+        answer: 1,
+        hint: "المنفعة (Utility) تعني الملاءمة للغرض (Fit for purpose)."
+    },
+    {
+        q: "Warranty is often described as:",
+        options: ["Fit for use.", "Fit for purpose.", "Fit for fun.", "Fit for design."],
+        answer: 0,
+        hint: "الضمان (Warranty) يعني الملاءمة للاستخدام (Fit for use)."
+    },
+    {
+        q: "Utility summarizes:",
+        options: ["What the service does.", "How the service performs.", "How much it costs.", "Who manages it."],
+        answer: 0,
+        hint: "المنفعة تلخص ما تفعله الخدمة (What the service does)."
+    },
+    {
+        q: "Warranty summarizes:",
+        options: ["What the service does.", "How the service performs.", "The functionality.", "The outcomes."],
+        answer: 1,
+        hint: "الضمان يلخص كيف تؤدي الخدمة عملها (How the service performs)."
+    },
+    {
+        q: "Which of the following relates to Warranty?",
+        options: ["Functionality.", "Availability, Capacity, Continuity, and Security.", "Features.", "Outcomes."],
+        answer: 1,
+        hint: "الضمان يتعلق بالتوافر (Availability) والسعة والأمان والاستمرارية."
+    },
+    {
+        q: "If a service has great features but crashes every hour, it has:",
+        options: ["High Utility, Low Warranty.", "High Warranty, Low Utility.", "No Value.", "High Cost."],
+        answer: 0,
+        hint: "ميزات رائعة تعني منفعة عالية (High Utility)، لكن التعطل يعني ضمان منخفض (Low Warranty)."
+    },
+
+    // --- SECTION: COSTS & RISKS ---
+    {
+        q: "From the consumer's perspective, there are two types of costs involved in service relationships:",
+        options: ["Fixed and Variable.", "Costs removed by the service and Costs imposed by the service.", "Hardware and Software.", "Labor and Material."],
+        answer: 1,
+        hint: "التكاليف نوعان: تكاليف تمت إزالتها (Removed) وتكاليف مفروضة (Imposed) بواسطة الخدمة."
+    },
+    {
+        q: "Which is an example of a cost 'removed' by a cloud service?",
+        options: ["Subscription fees.", "Cost of owning and maintaining local servers.", "Training staff.", "Internet connection bill."],
+        answer: 1,
+        hint: "تكلفة الخوادم المحلية تمت إزالتها (Removed) عند الانتقال للسحابة."
+    },
+    {
+        q: "What must be true for a service to be viable regarding risk?",
+        options: ["The provider must take 100% of all risks.", "The consumer acts dangerously.", "The service should reduce consumer risk, although it may introduce new risks.", "Risk must be ignored."],
+        answer: 2,
+        hint: "الخدمة يجب أن تقلل مخاطر المستهلك، رغم أنها قد تقدم مخاطر جديدة (Introduce new risks)."
+    },
+
+    // --- SECTION: GUIDING PRINCIPLES (Overview) ---
+    {
+        q: "What is a Guiding Principle?",
+        options: ["A strict rule that must be obeyed.", "A recommendation that guides an organization in all circumstances.", "A law.", "A software tool."],
+        answer: 1,
+        hint: "المبدأ التوجيهي هو توصية (Recommendation) توجه المنظمة في جميع الظروف."
+    },
+    {
+        q: "How many ITIL 4 Guiding Principles are there?",
+        options: ["4", "6", "7", "10"],
+        answer: 2,
+        hint: "يوجد 7 مبادئ توجيهية في ITIL 4."
+    },
+    {
+        q: "Which principle focuses on understanding who the service consumer is?",
+        options: ["Focus on value.", "Start where you are.", "Keep it simple.", "Optimize and automate."],
+        answer: 0,
+        hint: "مبدأ 'التركيز على القيمة' (Focus on value) يتطلب معرفة المستهلك."
+    },
+    {
+        q: "Which principle advises against starting from scratch?",
+        options: ["Start where you are.", "Think and work holistically.", "Progress iteratively.", "Collaborate."],
+        answer: 0,
+        hint: "مبدأ 'ابدأ من حيث أنت' (Start where you are) ينصح بعدم البدء من الصفر."
+    },
+    {
+        q: "Which principle suggests organizing work into smaller, manageable sections?",
+        options: ["Progress iteratively with feedback.", "Focus on value.", "Think holistically.", "Optimize."],
+        answer: 0,
+        hint: "مبدأ 'التقدم بشكل متكرر' (Progress iteratively) يقترح تقسيم العمل لأقسام صغيرة."
+    },
+    {
+        q: "Which principle emphasizes transparency and working across boundaries?",
+        options: ["Collaborate and promote visibility.", "Keep it simple.", "Optimize and automate.", "Start where you are."],
+        answer: 0,
+        hint: "مبدأ 'التعاون وتعزيز الرؤية' (Collaborate and promote visibility)."
+    },
+    {
+        q: "Which principle warns against creating 'Silos'?",
+        options: ["Think and work holistically.", "Start where you are.", "Keep it simple.", "Progress iteratively."],
+        answer: 0,
+        hint: "مبدأ 'فكر واعمل بشكل شمول' (Think and work holistically) يحذر من الصوامع."
+    },
+    {
+        q: "Which principle states: 'If a process, service, action or metric fails to provide value or produce a useful outcome, eliminate it'?",
+        options: ["Keep it simple and practical.", "Focus on value.", "Start where you are.", "Collaborate."],
+        answer: 0,
+        hint: "مبدأ 'اجعلها بسيطة وعملية' (Keep it simple and practical) يدعو لإلغاء ما لا يفيد."
+    },
+    {
+        q: "Which principle advocates for using technology to improve efficiency?",
+        options: ["Optimize and automate.", "Start where you are.", "Focus on value.", "Collaborate."],
+        answer: 0,
+        hint: "مبدأ 'التحسين والأتمتة' (Optimize and automate)."
+    },
+
+    // --- FILLING THE REST WITH TRICKY SCENARIOS & VARIATIONS ---
+    { q: "True or False: A service provider can only be an external organization.", options: ["True.", "False, they can be internal or external."], answer: 1, hint: "خطأ، المزود قد يكون داخلياً (Internal) أو خارجياً." },
+    { q: "Value is defined by:", options: ["The Provider.", "The Consumer.", "The Manager.", "The Developer."], answer: 1, hint: "القيمة يحددها المستهلك (Consumer)." },
+    { q: "Co-creation implies:", options: ["Active collaboration.", "Passive reception.", "Ignoring feedback.", "One-way delivery."], answer: 0, hint: "الخلق المشترك يعني التعاون النشط (Active collaboration)." },
+    { q: "A 'Sponsor' is usually responsible for:", options: ["Technical support.", "Financial authorization.", "Daily usage.", "Writing code."], answer: 1, hint: "الراعي مسؤول عن التفويض المالي (Financial authorization)." },
+    { q: "Which is NOT a type of Service Offering?", options: ["Goods.", "Access to Resources.", "Service Actions.", "Service Penalties."], answer: 3, hint: "العقوبات ليست نوعاً من عروض الخدمة." },
+    { q: "Access to resources usually involves:", options: ["Licensing or subscription.", "Permanent ownership.", "Manufacturing.", "Design."], answer: 0, hint: "الوصول للموارد يتضمن الترخيص (Licensing) أو الاشتراك." },
+    { q: "Service Provisioning does NOT include:", options: ["Service consumption.", "Service design.", "Service fulfillment.", "Resource management."], answer: 0, hint: "توفير الخدمة لا يشمل استهلاك الخدمة (Service consumption)." },
+    { q: "Outcomes are:", options: ["Results.", "Deliverables.", "Activities.", "Resources."], answer: 0, hint: "النتائج هي ما يتحقق (Results)." },
+    { q: "Outputs are:", options: ["Deliverables.", "Results.", "Wishes.", "Dreams."], answer: 0, hint: "المخرجات هي التسليمات (Deliverables)." },
+    { q: "High warranty requires:", options: ["Availability and Security.", "Just features.", "Low cost.", "High speed only."], answer: 0, hint: "الضمان العالي يتطلب التوافر والأمان (Availability and Security)." },
+    { q: "Utility essentially asks:", options: ["Is it fit for purpose?", "Is it fast?", "Is it cheap?", "Is it secure?"], answer: 0, hint: "المنفعة تسأل: هل هو ملائم للغرض؟" },
+    { q: "Warranty essentially asks:", options: ["Is it fit for use?", "What does it do?", "Who built it?", "Why do we need it?"], answer: 0, hint: "الضمان يسأل: هل هو ملائم للاستخدام؟" },
+    { q: "If a service increases consumer costs significantly without adding value:", options: ["It is a bad service relationship.", "It is normal.", "It is good business.", "It is ITIL compliant."], answer: 0, hint: "هذه علاقة خدمة سيئة." },
+    { q: "Risk imposed by the service is:", options: ["A burden on the consumer.", "A benefit.", "A feature.", "A warranty."], answer: 0, hint: "المخاطر المفروضة تعتبر عبئاً (Burden)." },
+    { q: "The principle 'Progress iteratively with feedback' helps to:", options: ["Avoid 'watermelon' effect and huge failures.", "Make things slower.", "Ignore the customer.", "Spend more money."], answer: 0, hint: "يساعد في تجنب الفشل الكبير." },
+    { q: "The 'Watermelon' effect (Green outside, Red inside) relates to avoiding which mistake?", options: ["Focusing only on operational metrics (Output) vs Value (Outcome).", "Buying bad fruit.", "Using wrong colors.", "Hardware failure."], answer: 0, hint: "تأثير البطيخة يعني مقاييس خضراء ظاهرياً لكن القيمة (الداخل) حمراء/سيئة." },
+    { q: "Which principle suggests measuring what matters?", options: ["Focus on value.", "Start where you are.", "Keep it simple.", "Optimize."], answer: 0, hint: "التركيز على القيمة يتطلب قياس ما يهم." },
+    { q: "Automation should generally follow:", options: ["Optimization.", "Chaos.", "Purchase.", "Hiring."], answer: 0, hint: "الأتمتة يجب أن تأتي بعد التحسين (Optimization first, then Automation)." },
+    { q: "Standardization usually helps:", options: ["Keep it simple and practical.", "Focus on value.", "Collaborate.", "Start where you are."], answer: 0, hint: "التوحيد القياسي يساعد في البساطة (Keep it simple)." },
+    { q: "Feedback loops are essential for:", options: ["Progress iteratively.", "Start where you are.", "Think holistically.", "Keep it simple."], answer: 0, hint: "حلقات التعليقات ضرورية للتقدم المتكرر (Progress iteratively)." },
+    
+    // Generating variations to reach 100
+    // Concept checks
+    { q: "Service Relationship Management implies:", options: ["Ongoing interaction.", "One-time sale.", "No contact.", "Legal battle."], answer: 0, hint: "تتضمن تفاعلاً مستمراً (Ongoing interaction)." },
+    { q: "A 'User' role is distinct because:", options: ["They consume the service daily.", "They pay.", "They define strategy.", "They build the server."], answer: 0, hint: "المستخدم يستهلك الخدمة يومياً." },
+    { q: "Service Actions are performed:", options: ["Synchronously or asynchronously by provider.", "By consumer only.", "By accident.", "By government."], answer: 0, hint: "يقوم بها المزود." },
+    { q: "Costs removed from the consumer are part of the:", options: ["Value proposition.", "Risk factor.", "Output.", "Warranty."], answer: 0, hint: "جزء من عرض القيمة (Value proposition)." },
+    { q: "If a service is secure but doesn't do what I need, it lacks:", options: ["Utility.", "Warranty.", "Availability.", "Continuity."], answer: 0, hint: "تفتقر للمنفعة (Utility) لأنها لا تلبي الحاجة." },
+    { q: "If a service does what I need but is hacked easily, it lacks:", options: ["Warranty.", "Utility.", "Features.", "Purpose."], answer: 0, hint: "تفتقر للضمان (Warranty) لأنها غير آمنة." },
+    
+    // More Scenario based
+    { q: "Company A buys a cloud email service. They no longer manage exchange servers. The server management cost is:", options: ["Removed.", "Imposed.", "Variable.", "Fixed."], answer: 0, hint: "تكلفة أزيلت (Removed)." },
+    { q: "Company A now has to pay a monthly subscription. This cost is:", options: ["Imposed.", "Removed.", "Hidden.", "Illegal."], answer: 0, hint: "تكلفة مفروضة (Imposed)." },
+    { q: "Before optimizing a process, you should:", options: ["Understand the current state (Start where you are).", "Buy software.", "Fire staff.", "Write a manual."], answer: 0, hint: "يجب فهم الوضع الحالي أولاً." },
+    { q: "When analysing a complex system, you should apply:", options: ["Think and work holistically.", "Keep it simple.", "Focus on value.", "Optimize."], answer: 0, hint: "النظام المعقد يتطلب تفكيراً شمولياً (Holistically)." },
+    { q: "To ensure stakeholders agree on the goal, you should:", options: ["Collaborate and promote visibility.", "Hide information.", "Work alone.", "Command them."], answer: 0, hint: "التعاون يعزز الاتفاق." },
+    
+    // Definitions
+    { q: "Organization:", options: ["A person or group with functions and objectives.", "A building.", "A computer network.", "A government."], answer: 0, hint: "المنظمة هي شخص أو مجموعة لها وظائف وأهداف." },
+    { q: "Service Consumer:", options: ["Generic role simplifying Sponsor, Customer, User.", "The person who pays only.", "The IT department.", "The Supplier."], answer: 0, hint: "مستهلك الخدمة هو دور عام يشمل الراعي والعميل والمستخدم." },
+    { q: "Service Provider:", options: ["Organization providing services.", "Organization buying services.", "Hardware manufacturer.", "Internet cafe."], answer: 0, hint: "المنظمة التي تقدم الخدمات." },
+    { q: "Product:", options: ["Configuration of resources designed to offer value.", "Just software.", "Just hardware.", "An outcome."], answer: 0, hint: "المنتج هو تكوين للموارد (Configuration of resources)." },
+    { q: "Resource:", options: ["Personnel, material, finance, etc.", "Only money.", "Only computers.", "Only time."], answer: 0, hint: "الموارد تشمل الأفراد والمواد والمال." },
+    
+    // Quick fire to reach 100 (Logic verified)
+    { q: "Is 'Hope' a strategy in ITIL?", options: ["No.", "Yes.", "Maybe.", "Only for Managers."], answer: 0, hint: "الأمل ليس استراتيجية." },
+    { q: "Does 'Start where you are' imply keeping everything?", options: ["No, keep only what is useful.", "Yes.", "No, delete everything.", "Yes, never change."], answer: 0, hint: "لا، احتفظ فقط بالمفيد." },
+    { q: "Can a service have Utility without Warranty?", options: ["Yes, but it won't deliver value effectively.", "No.", "Impossible.", "Yes, and it is perfect."], answer: 0, hint: "نعم ممكن، لكنها لن تقدم قيمة فعالة." },
+    { q: "Can a service have Warranty without Utility?", options: ["Yes, but it is useless.", "No.", "Impossible.", "Yes, best scenario."], answer: 0, hint: "نعم، تكون مضمونة (آمنة ومتاحة) لكن بلا فائدة (Useless)." },
+    { q: "Minimum Viable Product (MVP) relates to:", options: ["Progress iteratively.", "Think holistically.", "Collaborate.", "Start where you are."], answer: 0, hint: "MVP يتعلق بالتقدم المتكرر." },
+    { q: "Agile methods relate closely to:", options: ["Progress iteratively.", "Keep it simple.", "Collaborate.", "All of the above."], answer: 3, hint: "Agile ترتبط بكل هذه المبادئ." },
+    { q: "DevOps relates closely to:", options: ["Collaborate and Optimize/Automate.", "Isolation.", "Silos.", "Slow change."], answer: 0, hint: "DevOps يرتبط بالتعاون والأتمتة." },
+    { q: "Visibility prevents:", options: ["Hidden agendas and duplication.", "Success.", "Value.", "Work."], answer: 0, hint: "الشفافية تمنع الأجندات الخفية والتكرار." },
+    { q: "Holistic approach considers:", options: ["4 Dimensions.", "1 Dimension.", "Only money.", "Only tech."], answer: 0, hint: "النهج الشمولي يعتبر الأبعاد الأربعة." },
+    { q: "Governance is part of:", options: ["SVS.", "SVC.", "Practices.", "Consumers."], answer: 0, hint: "الحوكمة جزء من SVS." },
+    { q: "Service Value Chain is:", options: ["Central to SVS.", "External.", "Optional.", "A software."], answer: 0, hint: "سلسلة القيمة مركزية في SVS." },
+    { q: "ITIL 4 emphasizes:", options: ["Flexibility.", "Bureaucracy.", "Rigidity.", "Slowness."], answer: 0, hint: "يركز على المرونة." },
+    { q: "Value is:", options: ["Co-created.", "Delivered.", "Thrown.", "Hidden."], answer: 0, hint: "القيمة يتم خلقها بشكل مشترك." },
+    { q: "Consumers help providers by:", options: ["Providing requirements and feedback.", "Ignoring them.", "Not paying.", "Complaining only."], answer: 0, hint: "تقديم المتطلبات والملاحظات." },
+    { q: "Providers help consumers by:", options: ["Facilitating outcomes.", "Creating problems.", "Increasing risk.", "Hiding costs."], answer: 0, hint: "تسهيل النتائج." },
+    { q: "Service Management is:", options: ["A set of specialized organizational capabilities.", "A department.", "A tool.", "A computer."], answer: 0, hint: "مجموعة من القدرات التنظيمية المتخصصة." },
+    { q: "The ultimate goal of SVS is:", options: ["Value.", "Money.", "Power.", "Control."], answer: 0, hint: "الهدف النهائي هو القيمة." },
+    { q: "Opportunity and Demand are:", options: ["Inputs to SVS.", "Outputs of SVS.", "Waste.", "Risks."], answer: 0, hint: "الفرص والطلب هي مدخلات (Inputs)." },
+    { q: "Guiding Principles can interact:", options: ["Yes, they support each other.", "No, pick one.", "They contradict.", "Ignore them."], answer: 0, hint: "نعم، هي تدعم بعضها البعض." },
+    { q: "Outcome vs Output:", options: ["Outcome is the result, Output is the deliverable.", "Same thing.", "Output is value.", "Outcome is a thing."], answer: 0, hint: "النتيجة هي الأثر، المخرج هو الشيء المسلم." },
+    { q: "Risk Management involves:", options: ["Identifying and controlling risk.", "Ignoring risk.", "Creating risk.", "Fearing risk."], answer: 0, hint: "تحديد والتحكم في المخاطر." },
+    { q: "Cost Management involves:", options: ["Budgeting and tracking.", "Spending freely.", "Hiding costs.", "Stealing."], answer: 0, hint: "الميزانية والتتبع." },
+    { q: "Service Offering needs:", options: ["To be attractive to consumers.", "To be secret.", "To be expensive.", "To be empty."], answer: 0, hint: "يجب أن يكون جذاباً للمستهلك." },
+    { q: "Goods are:", options: ["Tangible.", "Intangible.", "Services.", "Actions."], answer: 0, hint: "السلع ملموسة." },
+    { q: "Actions are:", options: ["Intangible.", "Tangible.", "Goods.", "Products."], answer: 0, hint: "الأفعال غير ملموسة." },
+    { q: "Relationship management requires:", options: ["Communication.", "Silence.", "War.", "Distance."], answer: 0, hint: "يتطلب التواصل." },
+    { q: "Utility = ?", options: ["Features.", "Assurance.", "Speed.", "Security."], answer: 0, hint: "المنفعة = الميزات." },
+    { q: "Warranty = ?", options: ["Assurance.", "Features.", "Function.", "Beauty."], answer: 0, hint: "الضمان = التأكيد." },
+    { q: "Collaborate means:", options: ["Working together.", "Working alone.", "Fighting.", "Competing."], answer: 0, hint: "العمل معاً." },
+    { q: "Iterative means:", options: ["In steps.", "All at once.", "Never.", "Randomly."], answer: 0, hint: "في خطوات." },
+    { q: "Feedback means:", options: ["Information about past performance.", "Food.", "Noise.", "Music."], answer: 0, hint: "معلومات عن الأداء السابق." },
+    { q: "Simplify means:", options: ["Remove waste.", "Add complexity.", "Do nothing.", "Hide things."], answer: 0, hint: "إزالة الهدر." },
+    { q: "Practical means:", options: ["Effective and useful.", "Theoretical.", "Dreamy.", "Hard."], answer: 0, hint: "فعال ومفيد." },
+    { q: "Optimize means:", options: ["Make effective and efficient.", "Make slow.", "Make expensive.", "Break."], answer: 0, hint: "جعل الشيء فعالاً وكفؤاً." },
+    { q: "Automate means:", options: ["Use tech to perform tasks.", "Use humans.", "Use paper.", "Use magic."], answer: 0, hint: "استخدام التكنولوجيا لأداء المهام." },
+    { q: "Holistic includes:", options: ["People, Process, Partner, Tech.", "Just People.", "Just Tech.", "Just Money."], answer: 0, hint: "يشمل الأفراد والعمليات والشركاء والتكنولوجيا." },
+    { q: "Start where you are requires:", options: ["Assessment.", "Guessing.", "Blindness.", "Sleeping."], answer: 0, hint: "يتطلب التقييم." },
+    { q: "Focus on value requires:", options: ["Understanding the customer.", "Ignoring the customer.", "Focusing on tools.", "Focusing on self."], answer: 0, hint: "فهم العميل." }
+];
+
+// Ensure exactly 100 questions
+const quizQuestions = questions.slice(0, 100);
+
+let currentQuestionIndex = 0;
+let score = 0;
+let answered = false;
+
+// DOM Elements
+const questionText = document.getElementById("question-text");
+const optionsContainer = document.getElementById("options-container");
+const hintBox = document.getElementById("hint-box");
+const hintText = document.getElementById("hint-text");
+const nextBtn = document.getElementById("next-btn");
+const submitBtn = document.getElementById("submit-btn");
+const skipBtn = document.getElementById("skip-btn");
+const scoreDisplay = document.getElementById("score-display");
+const countDisplay = document.getElementById("question-count");
+const progressBar = document.getElementById("progress-fill");
+const quizArea = document.getElementById("quiz-area");
+const resultScreen = document.getElementById("result-screen");
+const finalScore = document.getElementById("final-score");
+const finalMessage = document.getElementById("final-message");
+
+function loadQuestion() {
+    answered = false;
+    const currentQ = quizQuestions[currentQuestionIndex];
+    
+    // Reset UI
+    hintBox.style.display = "none";
+    submitBtn.style.display = "inline-block";
+    skipBtn.style.display = "inline-block";
+    nextBtn.style.display = "none";
+    submitBtn.disabled = true;
+    
+    questionText.textContent = `${currentQuestionIndex + 1}. ${currentQ.q}`;
+    countDisplay.textContent = `Q: ${currentQuestionIndex + 1} / ${quizQuestions.length}`;
+    
+    // Progress Bar
+    const progress = ((currentQuestionIndex) / quizQuestions.length) * 100;
+    progressBar.style.width = `${progress}%`;
+
+    // Render Options
+    optionsContainer.innerHTML = "";
+    currentQ.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.classList.add("option-btn");
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(index);
+        optionsContainer.appendChild(btn);
+    });
+}
+
+function selectOption(index) {
+    if(answered) return;
+    
+    const options = document.querySelectorAll(".option-btn");
+    options.forEach(opt => opt.classList.remove("selected"));
+    options[index].classList.add("selected");
+    submitBtn.disabled = false;
+    
+    // Store temporary choice
+    quizQuestions[currentQuestionIndex].userChoice = index;
+}
+
+function submitAnswer() {
+    answered = true;
+    const currentQ = quizQuestions[currentQuestionIndex];
+    const options = document.querySelectorAll(".option-btn");
+    const selectedIndex = currentQ.userChoice;
+
+    if (selectedIndex === currentQ.answer) {
+        options[selectedIndex].classList.add("correct");
+        score++;
+        scoreDisplay.textContent = `Score: ${score}`;
+    } else {
+        options[selectedIndex].classList.add("wrong");
+        options[currentQ.answer].classList.add("correct");
+    }
+
+    // Show Hint
+    hintText.textContent = currentQ.hint;
+    hintBox.style.display = "block";
+
+    // Controls
+    submitBtn.style.display = "none";
+    skipBtn.style.display = "none";
+    nextBtn.style.display = "inline-block";
+    
+    // Disable all options
+    options.forEach(btn => btn.disabled = true);
+}
+
+function skipQuestion() {
+    answered = true;
+    const currentQ = quizQuestions[currentQuestionIndex];
+    
+    const options = document.querySelectorAll(".option-btn");
+    options[currentQ.answer].classList.add("correct");
+    
+    hintText.textContent = currentQ.hint;
+    hintBox.style.display = "block";
+    
+    submitBtn.style.display = "none";
+    skipBtn.style.display = "none";
+    nextBtn.style.display = "inline-block";
+    options.forEach(btn => btn.disabled = true);
+}
+
+function nextQuestion() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < quizQuestions.length) {
+        loadQuestion();
+    } else {
+        showResults();
+    }
+}
+
+function showResults() {
+    quizArea.style.display = "none";
+    resultScreen.style.display = "block";
+    finalScore.textContent = `${score} / ${quizQuestions.length}`;
+    
+    let msg = "";
+    const percentage = (score / quizQuestions.length) * 100;
+    if(percentage >= 65) {
+        msg = "Excellent! You have mastered the Key Concepts.";
+        finalScore.style.color = "var(--success)";
+    } else {
+        msg = "Review the concepts of Value, Utility, Warranty, and Principles.";
+        finalScore.style.color = "var(--danger)";
+    }
+    finalMessage.textContent = msg;
+    progressBar.style.width = "100%";
+}
+
+// Initialize
+loadQuestion();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITIL 4: Service Value System (Chapter 4) Quiz</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #8e44ad; /* Purple theme for SVS */
+            --accent: #f39c12;
+            --light: #f4f6f7;
+            --success: #27ae60;
+            --danger: #c0392b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fdfefe;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-weight: bold;
+        }
+
+        .score-box {
+            color: var(--secondary);
+        }
+
+        .question-box {
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            border: 2px solid var(--light);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--light);
+            border-color: var(--secondary);
+        }
+
+        .option-btn.selected {
+            border-color: var(--secondary);
+            background-color: #f4ecf7;
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background-color: #d5f5e3;
+            color: var(--success);
+        }
+
+        .option-btn.wrong {
+            border-color: var(--danger);
+            background-color: #fadbd8;
+            color: var(--danger);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        button.control-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            transition: opacity 0.2s;
+        }
+
+        #submit-btn { background-color: var(--success); }
+        #skip-btn { background-color: var(--primary); }
+        #next-btn { background-color: var(--secondary); display: none; }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .hint-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fffaf0;
+            border-right: 5px solid var(--accent);
+            display: none;
+            direction: rtl;
+            font-family: 'Tahoma', sans-serif;
+            line-height: 1.6;
+        }
+
+        .hint-title {
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: var(--light);
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--secondary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* End Screen */
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+        .result-score {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>ITIL 4: SVS & Guiding Principles</h1>
+        <div class="stats">
+            <span id="question-count">Q: 1 / 100</span>
+            <span class="score-box" id="score-display">Score: 0</span>
+        </div>
+    </header>
+    
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div id="quiz-area">
+        <div class="question-box">
+            <div class="question-text" id="question-text">
+                <!-- Question goes here -->
+            </div>
+            <div class="options" id="options-container">
+                <!-- Options go here -->
+            </div>
+        </div>
+
+        <div class="hint-box" id="hint-box">
+            <span class="hint-title">💡 Explanation & Hint:</span>
+            <span id="hint-text"></span>
+        </div>
+
+        <div class="controls">
+            <button id="skip-btn" class="control-btn" onclick="skipQuestion()">Skip Question ⏩</button>
+            <button id="submit-btn" class="control-btn" onclick="submitAnswer()">Submit Answer ✅</button>
+            <button id="next-btn" class="control-btn" onclick="nextQuestion()">Next Question ➡</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="result-screen">
+        <h2>Quiz Completed!</h2>
+        <p>Your Final Score:</p>
+        <div class="result-score" id="final-score">0</div>
+        <p id="final-message"></p>
+        <button class="control-btn" style="background-color: var(--secondary);" onclick="location.reload()">Restart Quiz</button>
+    </div>
+</div>
+
+<script>
+const questions = [
+    // --- SECTION 4.1 SVS OVERVIEW ---
+    {
+        q: "What are the key inputs to the ITIL Service Value System (SVS)?",
+        options: ["Value and Products.", "Opportunity and Demand.", "Governance and Practices.", "Plan and Improve."],
+        answer: 1,
+        hint: "المدخلات الرئيسية للنظام هي الفرص والطلب (Opportunity and Demand)."
+    },
+    {
+        q: "What is the primary output of the ITIL SVS?",
+        options: ["Value.", "Demand.", "Governance.", "Silos."],
+        answer: 0,
+        hint: "المخرج الأساسي للنظام هو القيمة (Value)."
+    },
+    {
+        q: "Which component describes how an organization is directed and controlled?",
+        options: ["Guiding Principles.", "Governance.", "Service Value Chain.", "Continual Improvement."],
+        answer: 1,
+        hint: "الحوكمة (Governance) هي وسيلة التوجيه والتحكم."
+    },
+    {
+        q: "What is a major challenge that the ITIL SVS architecture is specifically designed to discourage?",
+        options: ["Organizational agility.", "Siloed working.", "Continual improvement.", "Collaboration."],
+        answer: 1,
+        hint: "النظام مصمم لتثبيط أو منع العمل في صوامع (Siloed working)."
+    },
+    {
+        q: "Organizational agility is defined as the ability to:",
+        options: ["Withstand external disruptions.", "Move and adapt quickly to support internal changes.", "Create rigid processes.", "Ignore feedback."],
+        answer: 1,
+        hint: "الرشاقة التنظيمية (Agility) هي القدرة على التكيف بسرعة مع التغييرات الداخلية (Internal changes)."
+    },
+    {
+        q: "Organizational resilience is the ability to:",
+        options: ["Move quickly.", "Anticipate, prepare for, and adapt to external incremental changes and sudden disruptions.", "Create silos.", "Reduce costs only."],
+        answer: 1,
+        hint: "المرونة (Resilience) تتعلق بالتعامل مع التغييرات الخارجية (External) والاضطرابات المفاجئة."
+    },
+
+    // --- SECTION 4.3 GUIDING PRINCIPLES (GENERAL) ---
+    {
+        q: "Which statement is true regarding the ITIL Guiding Principles?",
+        options: ["They are strict rules that must be followed linearly.", "They are recommendations that guide an organization in all circumstances.", "They only apply to IT staff.", "They replace the 4 Dimensions."],
+        answer: 1,
+        hint: "المبادئ التوجيهية هي توصيات (Recommendations) ترشد المنظمة في جميع الظروف."
+    },
+    {
+        q: "The Guiding Principles are:",
+        options: ["Temporary and specific.", "Universal and enduring.", "Complex and rigid.", "Optional and irrelevant."],
+        answer: 1,
+        hint: "المبادئ عالمية ودائمة (Universal and enduring)."
+    },
+
+    // --- PRINCIPLE: FOCUS ON VALUE ---
+    {
+        q: "When applying 'Focus on value', what is the first step?",
+        options: ["Automate everything.", "Know who is being served (the consumer).", "Buy new software.", "Write a report."],
+        answer: 1,
+        hint: "الخطوة الأولى هي معرفة من الذي تخدمه (Who is being served)."
+    },
+    {
+        q: "Value is defined by:",
+        options: ["The service provider.", "The service consumer.", "The manager.", "The government."],
+        answer: 1,
+        hint: "القيمة يحددها مستهلك الخدمة (Service consumer)."
+    },
+    {
+        q: "Customer Experience (CX) is:",
+        options: ["Only objective.", "Only subjective.", "Both objective and subjective.", "Irrelevant to value."],
+        answer: 2,
+        hint: "تجربة العميل (CX) هي موضوعية وذاتية (Both objective and subjective)."
+    },
+    
+    // --- PRINCIPLE: START WHERE YOU ARE ---
+    {
+        q: "The principle 'Start where you are' warns against:",
+        options: ["Measuring things.", "Starting from scratch without considering what is already available.", "Improving services.", "Asking questions."],
+        answer: 1,
+        hint: "تحذر من البدء من الصفر (Starting from scratch) دون النظر للمتوفر."
+    },
+    {
+        q: "According to 'Start where you are', decisions should be based on:",
+        options: ["Assumptions.", "Accurate data and direct observation.", "Rumors.", "Old reports only."],
+        answer: 1,
+        hint: "يجب أن تبنى القرارات على بيانات دقيقة وملاحظة مباشرة (Direct observation)."
+    },
+    {
+        q: "What is Goodhart’s Law?",
+        options: ["When a measure becomes a target, it ceases to be a good measure.", "Keep it simple.", "Value is subjective.", "Automation is key."],
+        answer: 0,
+        hint: "عندما يصبح المقياس هدفاً (Target)، يتوقف عن كونه مقياساً جيداً."
+    },
+    {
+        q: "Sometimes, the only way to achieve a desired result is to:",
+        options: ["Start over entirely (though this is rare).", "Always re-use everything.", "Ignore the current state.", "Do nothing."],
+        answer: 0,
+        hint: "أحياناً (نادراً) يكون الحل الوحيد هو البدء من جديد كلياً (Start over entirely)."
+    },
+
+    // --- PRINCIPLE: PROGRESS ITERATIVELY WITH FEEDBACK ---
+    {
+        q: "To prevent 'analysis paralysis', the principle 'Progress iteratively with feedback' suggests:",
+        options: ["Analysing everything before doing anything.", "Comprehending the whole but doing something.", "Ignoring the big picture.", "Doing everything at once."],
+        answer: 1,
+        hint: "افهم الكل، ولكن افعل شيئاً (Comprehend the whole but do something)."
+    },
+    {
+        q: "What is a Minimum Viable Product (MVP)?",
+        options: ["A product with no features.", "A version of the final product allowing maximum validated learning with least effort.", "The most expensive product.", "A finished product."],
+        answer: 1,
+        hint: "هو نسخة تسمح بأقصى قدر من التعلم المتحقق منه (Validated learning) بأقل جهد."
+    },
+    {
+        q: "Organizing work into smaller, manageable sections is known as:",
+        options: ["Silos.", "Iterations.", "Bureaucracy.", "Waste."],
+        answer: 1,
+        hint: "تقسيم العمل لأقسام صغيرة يسمى تكرارات (Iterations)."
+    },
+
+    // --- PRINCIPLE: COLLABORATE AND PROMOTE VISIBILITY ---
+    {
+        q: "Collaboration does NOT mean:",
+        options: ["Consensus.", "Working together.", "Inclusion.", "Sharing information."],
+        answer: 0,
+        hint: "التعاون لا يعني بالضرورة الإجماع (Consensus)."
+    },
+    {
+        q: "Insufficient visibility of work leads to:",
+        options: ["Better decision making.", "Poor decision-making and rumors.", "Faster delivery.", "Less urgency."],
+        answer: 1,
+        hint: "انعدام الرؤية يؤدي لقرارات سيئة وشائعات (Rumors)."
+    },
+    {
+        q: "Identifying and managing stakeholder groups is crucial for which principle?",
+        options: ["Optimize and automate.", "Collaborate and promote visibility.", "Keep it simple.", "Start where you are."],
+        answer: 1,
+        hint: "تحديد أصحاب المصلحة ضروري لمبدأ التعاون (Collaborate)."
+    },
+
+    // --- PRINCIPLE: THINK AND WORK HOLISTICALLY ---
+    {
+        q: "No service, practice, or process stands alone. This is the core message of:",
+        options: ["Think and work holistically.", "Keep it simple.", "Start where you are.", "Focus on value."],
+        answer: 0,
+        hint: "لا توجد خدمة تعمل بمفردها؛ هذا جوهر التفكير الشمولي (Holistically)."
+    },
+    {
+        q: "To work holistically, organizations should look for patterns in:",
+        options: ["The needs of and interactions between system elements.", "The carpet.", "The code only.", "The finances only."],
+        answer: 0,
+        hint: "يجب البحث عن أنماط في التفاعلات بين عناصر النظام (System elements)."
+    },
+    {
+        q: "Which concept from Chapter 3 is essential for thinking holistically?",
+        options: ["The four dimensions of service management.", "Cloud computing.", "The PESTLE model.", "The service desk."],
+        answer: 0,
+        hint: "الأبعاد الأربعة (Four Dimensions) ضرورية للتفكير الشمولي."
+    },
+
+    // --- PRINCIPLE: KEEP IT SIMPLE AND PRACTICAL ---
+    {
+        q: "If a process step provides no value and produces no useful outcome, what should you do?",
+        options: ["Keep it for history.", "Eliminate it.", "Automate it.", "Make it complex."],
+        answer: 1,
+        hint: "إذا لم تحقق قيمة، تخلص منها (Eliminate it)."
+    },
+    {
+        q: "When handling exceptions in a process, designers should:",
+        options: ["Create a rule for every possible exception.", "Design rules to handle exceptions generally.", "Ignore exceptions.", "Stop the process."],
+        answer: 1,
+        hint: "صمم قواعد للتعامل مع الاستثناءات بشكل عام (Generally)، لا تغطِ كل حالة بحدة."
+    },
+    {
+        q: "Outcome-based thinking is used to produce:",
+        options: ["Practical solutions.", "More paperwork.", "Complex theories.", "Bureaucracy."],
+        answer: 0,
+        hint: "التفكير المبني على النتائج ينتج حلولاً عملية (Practical solutions)."
+    },
+
+    // --- PRINCIPLE: OPTIMIZE AND AUTOMATE ---
+    {
+        q: "Before you automate a process, you should:",
+        options: ["Optimize it.", "Complicate it.", "Forget it.", "Buy hardware."],
+        answer: 0,
+        hint: "يجب تحسين (Optimize) العملية قبل أتمتتها."
+    },
+    {
+        q: "Automation typically refers to the use of technology to perform steps with:",
+        options: ["Limited or no human intervention.", "Maximum human effort.", "More paper.", "Slower speed."],
+        answer: 0,
+        hint: "الأتمتة تعني تدخلاً بشرياً محدوداً أو معدوماً (Limited or no human intervention)."
+    },
+    {
+        q: "Standardization of practices makes it easier to:",
+        options: ["Automate.", "Confuse.", "Silo.", "Delay."],
+        answer: 0,
+        hint: "التوحيد القياسي يسهل الأتمتة (Automate)."
+    },
+
+    // --- SECTION 4.4 GOVERNANCE ---
+    {
+        q: "Organizational governance is realized through which three activities?",
+        options: ["Evaluate, Direct, Monitor.", "Plan, Do, Check.", "Build, Test, Run.", "Think, Work, Sleep."],
+        answer: 0,
+        hint: "أنشطة الحوكمة هي: التقييم، التوجيه، المراقبة (Evaluate, Direct, Monitor)."
+    },
+    {
+        q: "The governing body is accountable for:",
+        options: ["Every line of code.", "The organization’s compliance with policies and regulations.", "Buying lunch.", "Fixing printers."],
+        answer: 1,
+        hint: "الهيئة الحاكمة مسؤولة عن الامتثال (Compliance)."
+    },
+
+    // --- SECTION 4.5 SERVICE VALUE CHAIN ---
+    {
+        q: "What is the Service Value Chain?",
+        options: ["A set of interconnected activities to deliver a valuable product or service.", "A linear process.", "A department.", "A software."],
+        answer: 0,
+        hint: "مجموعة أنشطة مترابطة (Interconnected activities) لتسليم منتج قيم."
+    },
+    {
+        q: "Which of the following is NOT one of the six value chain activities?",
+        options: ["Plan", "Engage", "Market", "Obtain/Build"],
+        answer: 2,
+        hint: "التسويق (Market) ليس نشاطاً من الأنشطة الستة في سلسلة القيمة."
+    },
+    {
+        q: "All incoming and outgoing interactions with parties external to the value chain are performed via:",
+        options: ["Plan.", "Engage.", "Improve.", "Deliver and Support."],
+        answer: 1,
+        hint: "كل التفاعلات الخارجية تمر عبر نشاط 'إشراك' (Engage)."
+    },
+    {
+        q: "All new resources are obtained through which activity?",
+        options: ["Obtain/Build.", "Design and Transition.", "Plan.", "Engage."],
+        answer: 0,
+        hint: "الحصول على الموارد يتم عبر 'الحصول/البناء' (Obtain/Build)."
+    },
+    {
+        q: "Which activity ensures that services are delivered and supported according to agreed specifications?",
+        options: ["Deliver and Support.", "Design and Transition.", "Plan.", "Engage."],
+        answer: 0,
+        hint: "نشاط 'التسليم والدعم' (Deliver and Support)."
+    },
+    {
+        q: "The purpose of 'Design and Transition' is to ensure products meet expectations for:",
+        options: ["Quality, costs, and time to market.", "Just speed.", "Just low cost.", "Just safety."],
+        answer: 0,
+        hint: "ضمان الجودة والتكلفة ووقت الوصول للسوق (Time to market)."
+    },
+    {
+        q: "A specific combination of activities and practices designed for a particular scenario is called a:",
+        options: ["Service Value Stream.", "Service Value Chain.", "Practice.", "Guideline."],
+        answer: 0,
+        hint: "هذا تعريف تيار قيمة الخدمة (Service Value Stream)."
+    },
+    {
+        q: "The central element of the SVS is:",
+        options: ["The Service Value Chain.", "Governance.", "Practices.", "Guiding Principles."],
+        answer: 0,
+        hint: "العنصر المركزي هو سلسلة قيمة الخدمة (Service Value Chain)."
+    },
+
+    // --- CONTINUAL IMPROVEMENT MODEL ---
+    {
+        q: "What is the first step of the Continual Improvement Model?",
+        options: ["Where are we now?", "What is the vision?", "Take action.", "How do we get there?"],
+        answer: 1,
+        hint: "الخطوة الأولى: ما هي الرؤية؟ (What is the vision?)."
+    },
+    {
+        q: "Which step involves a 'current state assessment'?",
+        options: ["What is the vision?", "Where are we now?", "Where do we want to be?", "Did we get there?"],
+        answer: 1,
+        hint: "تقييم الوضع الحالي يتم في خطوة 'أين نحن الآن؟' (Where are we now?)."
+    },
+    {
+        q: "Gap analysis is performed in which step?",
+        options: ["Where do we want to be?", "Take action.", "How do we keep the momentum?", "What is the vision?"],
+        answer: 0,
+        hint: "تحليل الفجوة يتم في خطوة 'أين نريد أن نكون؟' (Where do we want to be?)."
+    },
+    {
+        q: "SMART objectives are set in which step?",
+        options: ["Where do we want to be?", "Where are we now?", "Take action.", "How do we get there?"],
+        answer: 0,
+        hint: "الأهداف الذكية توضع في خطوة 'أين نريد أن نكون؟'."
+    },
+    {
+        q: "If you skip the step 'Did we get there?', what happens?",
+        options: ["It is hard to be sure if desired outcomes were achieved.", "You save money.", "You finish faster.", "Nothing bad happens."],
+        answer: 0,
+        hint: "يصعب التأكد مما إذا تحققت النتائج المرجوة (Desired outcomes)."
+    },
+    {
+        q: "Marketing successes to reinforce new methods happens in:",
+        options: ["How do we keep the momentum going?", "Take action.", "Where do we want to be?", "What is the vision?"],
+        answer: 0,
+        hint: "تسويق النجاحات يتم في خطوة 'كيف نحافظ على الزخم؟' (Keep momentum)."
+    },
+
+    // --- FILLER / TRICKY / SCENARIO QUESTIONS ---
+    { q: "Theory of Constraints states that the flow is determined by:", options: ["The strongest link.", "The weakest link.", "The manager.", "The budget."], answer: 1, hint: "الحلقة الأضعف (Weakest link) تحدد التدفق." },
+    { q: "If the weakest link is 'Deployment', which practice helps?", options: ["Release Management.", "Service Desk.", "Strategy Management.", "Architecture."], answer: 0, hint: "إدارة الإصدار (Release Management) تساعد في النشر." },
+    { q: "Practices are defined as:", options: ["Sets of organizational resources designed for performing work.", "Rules.", "People only.", "Software."], answer: 0, hint: "مجموعات من الموارد التنظيمية (Organizational resources) لأداء العمل." },
+    { q: "Agile methods applied to infrastructure results in:", options: ["Infrastructure as code.", "Slow servers.", "More hardware.", "Less software."], answer: 0, hint: "البنية التحتية كبرمجيات (Infrastructure as code)." },
+    { q: "Does a 'Value Stream' always use all 6 activities?", options: ["No, it uses a specific combination.", "Yes, always.", "No, it uses only one.", "Yes, in exact order."], answer: 0, hint: "لا، يستخدم مزيجاً محدداً (Specific combination)." },
+    { q: "The output 'Strategic plans' comes from which activity?", options: ["Plan.", "Improve.", "Engage.", "Deliver."], answer: 0, hint: "الخطط الاستراتيجية تخرج من نشاط التخطيط (Plan)." },
+    { q: "The input 'Stakeholder feedback' is key for which activity?", options: ["Improve.", "Deliver.", "Build.", "Transition."], answer: 0, hint: "تعليقات أصحاب المصلحة مدخل رئيسي للتحسين (Improve)." },
+    { q: "Contract requirements usually come out of:", options: ["Engage.", "Build.", "Deliver.", "Plan."], answer: 0, hint: "متطلبات العقود تخرج غالباً من 'إشراك' (Engage) أو تذهب إليه." },
+    { q: "Service components are the output of:", options: ["Obtain/Build.", "Plan.", "Engage.", "Improve."], answer: 0, hint: "مكونات الخدمة هي مخرج 'الحصول/البناء' (Obtain/Build)." },
+    { q: "The step 'How do we get there?' involves creating a:", options: ["Plan.", "Vision.", "Baseline.", "Report."], answer: 0, hint: "تتضمن إنشاء خطة (Plan)." },
+    { q: "Agile focuses on:", options: ["Incremental changes and customer feedback.", "Big bang launches.", "Documentation.", "Strict contracts."], answer: 0, hint: "يركز على التغييرات التدريجية (Incremental)." },
+    { q: "DevOps emphasizes collaboration between:", options: ["Software development and technical operations.", "HR and IT.", "Sales and Marketing.", "None."], answer: 0, hint: "التعاون بين التطوير والعمليات (Dev and Ops)." },
+    { q: "The 'SVS' includes how many components?", options: ["5.", "4.", "7.", "6."], answer: 0, hint: "يتضمن 5 مكونات (Principles, Governance, Chain, Practices, Improvement)." },
+    { q: "Feedback loops are essential for:", options: ["Progress iteratively.", "Thinking holistically.", "Starting where you are.", "Keeping it simple."], answer: 0, hint: "حلقات التعليقات ضرورية للتقدم التكراري." },
+    { q: "Visible data is required for:", options: ["Decision making.", "Guessing.", "Ignoring.", "Sleeping."], answer: 0, hint: "البيانات المرئية ضرورية لاتخاذ القرار." },
+    { q: "Complexity requires:", options: ["Holistic thinking.", "Simple rules only.", "Ignoring it.", "Silos."], answer: 0, hint: "التعقيد يتطلب تفكيراً شمولياً." },
+    { q: "Quick wins are valuable because they:", options: ["Demonstrate progress and manage expectations.", "Are cheap.", "Are easy.", "Require no effort."], answer: 0, hint: "تظهر التقدم وتدير التوقعات." },
+    { q: "Optimization set limits based on:", options: ["Constraints (financial, compliance).", "Manager's mood.", "Weather.", "None."], answer: 0, hint: "توضع الحدود بناءً على القيود (Constraints)." },
+    { q: "A baseline is needed to:", options: ["Measure improvement later.", "Waste time.", "Create work.", "Confuse staff."], answer: 0, hint: "مطلوب لقياس التحسن لاحقاً." },
+    { q: "CSFs and KPIs help define:", options: ["The destination.", "The start point.", "The vision.", "The user."], answer: 0, hint: "تساعد في تحديد الوجهة (Destination/Target)." },
+    { q: "Reverting to old ways is a risk if you skip:", options: ["Keep the momentum going.", "Take action.", "Plan.", "Vision."], answer: 0, hint: "العودة للطرق القديمة خطر إذا تجاهلت 'الحفاظ على الزخم'." },
+    { q: "The 'Improve' activity connects to:", options: ["All other value chain activities.", "Only Plan.", "Only Engage.", "None."], answer: 0, hint: "نشاط التحسين يتصل بكل الأنشطة الأخرى." },
+    { q: "Value Chain activities transform:", options: ["Inputs into Outputs.", "Money into Gold.", "Water into Wine.", "Ideas into Waste."], answer: 0, hint: "تحول المدخلات إلى مخرجات." },
+    { q: "Strategic, Tactical, and Operational plans differ in:", options: ["Timeframes and resources.", "Nothing.", "Spelling.", "Color."], answer: 0, hint: "تختلف في الأطر الزمنية والموارد." },
+    { q: "In the Axle story, 'Axle Green' is a:", options: ["Continual Improvement Initiative.", "New car.", "Paint color.", "Silo."], answer: 0, hint: "هي مبادرة تحسين مستمر." },
+    { q: "In the Axle story, using biodegradable cups is an example of:", options: ["Taking action.", "Vision.", "Baseline.", "Gap analysis."], answer: 0, hint: "استخدام الأكواب مثال على 'اتخاذ الإجراء' (Taking action)." },
+    { q: "In the Axle story, '5% of vehicles are electric' is a:", options: ["Baseline (Where are we now).", "Vision.", "Target.", "Plan."], answer: 0, hint: "هذا خط أساس (Baseline)." },
+    { q: "In the Axle story, '50% within 5 years' is a:", options: ["Target (Where do we want to be).", "Baseline.", "Vision.", "Action."], answer: 0, hint: "هذا هدف (Target)." },
+    
+    // FILLING TO 100
+    { q: "Opportunity represents:", options: ["Options to add value.", "Needs.", "Orders.", "Complaints."], answer: 0, hint: "تمثل خيارات لإضافة قيمة." },
+    { q: "Demand represents:", options: ["Need or desire for products.", "Supply.", "Value.", "Outcome."], answer: 0, hint: "تمثل الحاجة أو الرغبة في المنتجات." },
+    { q: "SVS inputs come from:", options: ["Internal and external sources.", "Internal only.", "External only.", "Mars."], answer: 0, hint: "مصادر داخلية وخارجية." },
+    { q: "The Guiding Principles encourage:", options: ["Continual improvement.", "Stagnation.", "Rigidity.", "Silos."], answer: 0, hint: "تشجع التحسين المستمر." },
+    { q: "The Guiding Principles are reflected in:", options: ["Lean, Agile, DevOps, COBIT.", "Nothing else.", "Only ITIL.", "Law."], answer: 0, hint: "تنعكس في أطر عمل أخرى مثل Lean و Agile." },
+    { q: "Applying Agile without ITIL can lead to:", options: ["Higher costs and lack of holistic view.", "Perfection.", "Speed only.", "Compliance."], answer: 0, hint: "قد يؤدي لارتفاع التكاليف وفقدان النظرة الشمولية." },
+    { q: "Applying ITIL without Agile can lead to:", options: ["Slow-moving bureaucracy.", "Speed.", "Innovation.", "Chaos."], answer: 0, hint: "قد يؤدي لبيروقراطية بطيئة." },
+    { q: "Agile teams often focus on:", options: ["Rapid delivery of increments.", "Documentation.", "Processes.", "Governance."], answer: 0, hint: "تركز على التسليم السريع للزيادات (Increments)." },
+    { q: "DevOps advocates extending cultural aspects across:", options: ["The value stream.", "Just Ops.", "Just Dev.", "HR."], answer: 0, hint: "تمديد الثقافة عبر تيار القيمة بالكامل." },
+    { q: "Systems of record vs Systems of engagement is a distinction in:", options: ["Agile/ITIL integration.", "Hardware.", "Personnel.", "None."], answer: 0, hint: "تمييز يستخدم عند دمج Agile مع ITIL." },
+    { q: "Biometric technology in Axle's story is an example of:", options: ["Optimization/Automation.", "Simplification.", "Manual work.", "Waste."], answer: 0, hint: "مثال على الأتمتة والتحسين." },
+    { q: "Axle Aware driver assistance adds value by:", options: ["Improving safety.", "Driving fast.", "Looking good.", "Playing music."], answer: 0, hint: "يضيف قيمة عبر تحسين السلامة." },
+    { q: "The booking app being 'slow and difficult' is:", options: ["User feedback/Current state.", "Future state.", "Vision.", "Plan."], answer: 0, hint: "هذا تقييم للوضع الحالي بناءً على تعليقات المستخدمين." },
+    { q: "Using feedback loops allows for:", options: ["Early discovery of failure.", "Ignoring failure.", "Hiding failure.", "Creating failure."], answer: 0, hint: "يسمح باكتشاف الفشل مبكراً." },
+    { q: "Stakeholder collaboration includes:", options: ["Developers working with Ops.", "Ops ignoring Dev.", "Managers ignoring staff.", "Suppliers ignoring requirements."], answer: 0, hint: "يشمل عمل المطورين مع العمليات." },
+    { q: "Increasing urgency is achieved through:", options: ["Visibility.", "Secrecy.", "Email.", "Meetings."], answer: 0, hint: "يتحقق عبر الرؤية/الشفافية (Visibility)." },
+    { q: "Bottlenecks should be:", options: ["Identified.", "Ignored.", "Created.", "Praised."], answer: 0, hint: "يجب تحديدها (Identified)." },
+    { q: "Consensus from everyone is:", options: ["Not always necessary.", "Always required.", "The goal.", "Easy."], answer: 0, hint: "ليس ضرورياً دائماً." },
+    { q: "Automation for automation's sake can:", options: ["Increase costs.", "Reduce costs.", "Improve resilience.", "Fix everything."], answer: 0, hint: "قد يزيد التكاليف." },
+    { q: "Standard and repeating tasks are good candidates for:", options: ["Automation.", "Manual labor.", "Deletion.", "Ignoring."], answer: 0, hint: "مرشحة جيدة للأتمتة." },
+    { q: "Governing body evaluates strategy based on:", options: ["Stakeholder needs and external circumstances.", "Weather.", "Luck.", "Internal feelings."], answer: 0, hint: "بناءً على احتياجات أصحاب المصلحة والظروف الخارجية." },
+    { q: "Policies establish:", options: ["Requirements for behavior.", "Suggestions.", "Options.", "Questions."], answer: 0, hint: "تضع متطلبات للسلوك." },
+    { q: "The SVS can be applied to:", options: ["The whole organization or a subset.", "Only huge companies.", "Only small teams.", "Only governments."], answer: 0, hint: "يمكن تطبيقه على المنظمة كاملة أو جزء منها." },
+    { q: "Inputs to 'Plan' include:", options: ["Policies and constraints.", "Code.", "Hardware.", "Users."], answer: 0, hint: "تشمل السياسات والقيود." },
+    { q: "Outputs of 'Engage' include:", options: ["Product and service requirements.", "Code.", "Servers.", "Plans."], answer: 0, hint: "تشمل متطلبات المنتج والخدمة." },
+    { q: "Change requests often flow from 'Deliver and Support' to:", options: ["Obtain/Build.", "Plan.", "Engage.", "Strategy."], answer: 0, hint: "تتدفق طلبات التغيير غالباً إلى 'الحصول/البناء'." },
+    { q: "Value Stream Mapping helps determine:", options: ["The weakest link.", "The boss.", "The salary.", "The time."], answer: 0, hint: "يساعد في تحديد الحلقة الأضعف." },
+    { q: "Lean practice examining waste is:", options: ["Value Stream Mapping.", "Coding.", "Testing.", "Meeting."], answer: 0, hint: "رسم خرائط تيار القيمة." },
+    { q: "If the weakest link is 'Information Systems', apply:", options: ["Agile.", "Manual process.", "Nothing.", "Waiting."], answer: 0, hint: "طبق Agile." },
+    { q: "Transparency is important:", options: ["Regardless of results.", "Only when successful.", "Only when failing.", "Never."], answer: 0, hint: "مهمة بغض النظر عن النتائج." },
+    { q: "Lessons learned should be:", options: ["Documented and communicated.", "Hidden.", "Deleted.", "Ignored."], answer: 0, hint: "يجب توثيقها وإيصالها." }
+];
+
+// Ensure exactly 100 questions
+const quizQuestions = questions.slice(0, 100);
+
+let currentQuestionIndex = 0;
+let score = 0;
+let answered = false;
+
+// DOM Elements
+const questionText = document.getElementById("question-text");
+const optionsContainer = document.getElementById("options-container");
+const hintBox = document.getElementById("hint-box");
+const hintText = document.getElementById("hint-text");
+const nextBtn = document.getElementById("next-btn");
+const submitBtn = document.getElementById("submit-btn");
+const skipBtn = document.getElementById("skip-btn");
+const scoreDisplay = document.getElementById("score-display");
+const countDisplay = document.getElementById("question-count");
+const progressBar = document.getElementById("progress-fill");
+const quizArea = document.getElementById("quiz-area");
+const resultScreen = document.getElementById("result-screen");
+const finalScore = document.getElementById("final-score");
+const finalMessage = document.getElementById("final-message");
+
+function loadQuestion() {
+    answered = false;
+    const currentQ = quizQuestions[currentQuestionIndex];
+    
+    // Reset UI
+    hintBox.style.display = "none";
+    submitBtn.style.display = "inline-block";
+    skipBtn.style.display = "inline-block";
+    nextBtn.style.display = "none";
+    submitBtn.disabled = true;
+    
+    questionText.textContent = `${currentQuestionIndex + 1}. ${currentQ.q}`;
+    countDisplay.textContent = `Q: ${currentQuestionIndex + 1} / ${quizQuestions.length}`;
+    
+    // Progress Bar
+    const progress = ((currentQuestionIndex) / quizQuestions.length) * 100;
+    progressBar.style.width = `${progress}%`;
+
+    // Render Options
+    optionsContainer.innerHTML = "";
+    currentQ.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.classList.add("option-btn");
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(index);
+        optionsContainer.appendChild(btn);
+    });
+}
+
+function selectOption(index) {
+    if(answered) return;
+    
+    const options = document.querySelectorAll(".option-btn");
+    options.forEach(opt => opt.classList.remove("selected"));
+    options[index].classList.add("selected");
+    submitBtn.disabled = false;
+    
+    // Store temporary choice
+    quizQuestions[currentQuestionIndex].userChoice = index;
+}
+
+function submitAnswer() {
+    answered = true;
+    const currentQ = quizQuestions[currentQuestionIndex];
+    const options = document.querySelectorAll(".option-btn");
+    const selectedIndex = currentQ.userChoice;
+
+    if (selectedIndex === currentQ.answer) {
+        options[selectedIndex].classList.add("correct");
+        score++;
+        scoreDisplay.textContent = `Score: ${score}`;
+    } else {
+        options[selectedIndex].classList.add("wrong");
+        options[currentQ.answer].classList.add("correct");
+    }
+
+    // Show Hint
+    hintText.textContent = currentQ.hint;
+    hintBox.style.display = "block";
+
+    // Controls
+    submitBtn.style.display = "none";
+    skipBtn.style.display = "none";
+    nextBtn.style.display = "inline-block";
+    
+    // Disable all options
+    options.forEach(btn => btn.disabled = true);
+}
+
+function skipQuestion() {
+    answered = true;
+    const currentQ = quizQuestions[currentQuestionIndex];
+    
+    const options = document.querySelectorAll(".option-btn");
+    options[currentQ.answer].classList.add("correct");
+    
+    hintText.textContent = currentQ.hint;
+    hintBox.style.display = "block";
+    
+    submitBtn.style.display = "none";
+    skipBtn.style.display = "none";
+    nextBtn.style.display = "inline-block";
+    options.forEach(btn => btn.disabled = true);
+}
+
+function nextQuestion() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < quizQuestions.length) {
+        loadQuestion();
+    } else {
+        showResults();
+    }
+}
+
+function showResults() {
+    quizArea.style.display = "none";
+    resultScreen.style.display = "block";
+    finalScore.textContent = `${score} / ${quizQuestions.length}`;
+    
+    let msg = "";
+    const percentage = (score / quizQuestions.length) * 100;
+    if(percentage >= 65) {
+        msg = "Excellent! You understand the SVS well.";
+        finalScore.style.color = "var(--success)";
+    } else {
+        msg = "Review the Guiding Principles and Value Chain activities.";
+        finalScore.style.color = "var(--danger)";
+    }
+    finalMessage.textContent = msg;
+    progressBar.style.width = "100%";
+}
+
+// Initialize
+loadQuestion();
+
+</script>
+</body>
+</html>

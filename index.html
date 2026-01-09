@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITIL® 4 Foundation: المرجع الكامل والمكثف</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@300;400;500;700;800&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --secondary: #3b82f6;
+            --secondary-dark: #2563eb;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --purple: #8b5cf6;
+            --bg-light: #f1f5f9;
+            --white: #ffffff;
+            --text-main: #334155;
+            --text-light: #64748b;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * { box-sizing: border-box; outline: none; }
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-light);
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.8;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- Progress Bar --- */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: transparent;
+            z-index: 2000;
+        }
+        .progress-bar {
+            height: 5px;
+            background: linear-gradient(90deg, var(--secondary), var(--purple));
+            width: 0%;
+            transition: width 0.2s;
+        }
+
+        /* --- Layout --- */
+        .wrapper { display: flex; min-height: 100vh; }
+        
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 320px;
+            background: var(--primary);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            right: 0;
+            top: 0;
+            padding: 30px 20px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo { 
+            text-align: center; 
+            margin-bottom: 40px; 
+            padding-bottom: 20px; 
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .logo h1 { margin: 0; font-family: 'Cairo'; font-weight: 900; color: var(--white); letter-spacing: 1px; }
+        .logo span { color: var(--secondary); }
+        .logo p { color: var(--text-light); font-size: 0.9em; margin-top: 5px; }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            color: #94a3b8;
+            text-decoration: none;
+            margin-bottom: 8px;
+            border-radius: var(--radius);
+            transition: all 0.3s ease;
+            font-weight: 600;
+            border-right: 3px solid transparent;
+        }
+        .nav-link:hover { background: rgba(255,255,255,0.05); color: var(--white); padding-right: 25px; }
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.15), transparent);
+            color: var(--secondary);
+            border-right-color: var(--secondary);
+        }
+        .nav-icon { margin-left: 10px; width: 20px; text-align: center; }
+
+        /* --- Main Content --- */
+        .main-content {
+            margin-right: 320px;
+            padding: 60px 80px;
+            width: 100%;
+            max-width: 1600px;
+        }
+
+        section {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 50px;
+            margin-bottom: 60px;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.7s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: 1px solid #e2e8f0;
+            position: relative;
+            overflow: hidden;
+        }
+        section.visible { opacity: 1; transform: translateY(0); }
+        section::before { content: ''; position: absolute; top: 0; right: 0; width: 6px; height: 100%; background: var(--secondary); }
+
+        h2 { 
+            color: var(--primary); 
+            font-family: 'Cairo'; 
+            font-size: 2.2em;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+        }
+        h2 span.num { 
+            background: var(--secondary); 
+            color: white; 
+            width: 50px; 
+            height: 50px; 
+            border-radius: 50%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 0.6em; 
+            margin-left: 15px; 
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.4);
+        }
+
+        h3 { color: var(--secondary-dark); margin-top: 35px; font-size: 1.5em; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; width: fit-content;}
+        
+        p { font-size: 1.1em; color: var(--text-main); line-height: 1.9; margin-bottom: 20px; }
+        
+        .eng { 
+            font-family: 'Roboto Mono', monospace; 
+            font-weight: 500; 
+            color: var(--danger); 
+            background: #fef2f2; 
+            padding: 2px 6px; 
+            border-radius: 4px; 
+            font-size: 0.9em; 
+            border: 1px solid #fee2e2;
+        }
+
+        /* --- Deep Dive Boxes --- */
+        .deep-dive {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius);
+            padding: 25px;
+            margin: 25px 0;
+            position: relative;
+        }
+        .deep-dive-title {
+            position: absolute;
+            top: -12px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 2px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        /* --- Info Tables --- */
+        .info-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 1.05em; }
+        .info-table th, .info-table td { border: 1px solid #e2e8f0; padding: 15px; text-align: right; }
+        .info-table th { background: #f1f5f9; color: var(--primary); }
+        .info-table tr:hover { background: #f8fafc; }
+
+        /* --- Grid Cards --- */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin: 30px 0; }
+        .card {
+            background: #fff; 
+            border: 1px solid #e2e8f0; 
+            padding: 30px; 
+            border-radius: var(--radius);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            z-index: 1;
+        }
+        .card:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); border-color: var(--secondary); z-index: 2; }
+        .card h4 { margin-top: 0; color: var(--primary); font-size: 1.2em; font-family: 'Cairo'; margin-bottom: 15px; }
+        .card-icon { font-size: 2em; margin-bottom: 15px; display: block; }
+
+        /* --- Quiz Styles --- */
+        .quiz-box {
+            background: var(--primary);
+            color: white;
+            padding: 40px;
+            border-radius: var(--radius);
+            margin-top: 60px;
+            position: relative;
+            overflow: hidden;
+            background-image: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; }
+        
+        .start-btn {
+            background: var(--success); color: white; border: none; padding: 15px 40px; font-size: 1.2em;
+            border-radius: 50px; cursor: pointer; display: block; margin: 30px auto; transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); font-family: 'Cairo', sans-serif; font-weight: bold;
+        }
+        .start-btn:hover { transform: scale(1.05); background: #059669; }
+
+        .question-container { display: none; background: rgba(255,255,255,0.05); padding: 25px; margin-bottom: 20px; border-radius: 12px; animation: fadeIn 0.5s; border: 1px solid rgba(255,255,255,0.1); }
+        .q-text { font-family: 'Roboto Mono', sans-serif; font-size: 1.1em; margin-bottom: 20px; direction: ltr; text-align: left; font-weight: 500; color: #e2e8f0; line-height: 1.5; }
+        
+        .options { list-style: none; padding: 0; direction: ltr; }
+        .opt-btn {
+            display: flex; align-items: center; width: 100%; text-align: left; padding: 15px 20px; margin-bottom: 10px;
+            background: var(--white); color: var(--text-main); border: none; border-radius: 8px; cursor: pointer;
+            font-family: 'Roboto Mono', sans-serif; transition: 0.2s; font-size: 0.95em; border-left: 5px solid transparent;
+        }
+        .opt-btn:hover { background: #f1f5f9; transform: translateX(5px); }
+        
+        .opt-btn.correct { background: #dcfce7; color: #166534; border-left-color: var(--success); }
+        .opt-btn.wrong { background: #fee2e2; color: #991b1b; border-left-color: var(--danger); }
+        .opt-btn.disabled { pointer-events: none; opacity: 0.6; }
+
+        .justification {
+            display: none; margin-top: 15px; padding: 20px; background: rgba(0,0,0,0.3);
+            border-radius: 8px; text-align: right; direction: rtl; font-size: 1em;
+            border-right: 4px solid var(--accent); color: #e2e8f0;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Responsive --- */
+        @media (max-width: 1024px) {
+            .sidebar { width: 100%; height: auto; position: relative; padding: 15px; overflow-x: auto; white-space: nowrap; flex-direction: row; align-items: center; }
+            .logo { margin: 0 20px 0 0; padding: 0; border: none; text-align: right; }
+            .logo h1 { font-size: 1.2em; }
+            .nav-link { display: inline-flex; margin: 0 10px; padding: 10px; background: rgba(255,255,255,0.1); }
+            .main-content { margin-right: 0; padding: 30px 20px; }
+            .wrapper { flex-direction: column; }
+            section { padding: 30px; }
+            h2 { font-size: 1.8em; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+
+<div class="wrapper">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="logo">
+            <h1>ITIL® <span>4</span> Course</h1>
+            <p>المرجع الشامل للإدارة الحديثة</p>
+        </div>
+        <a href="#intro" class="nav-link active"><span class="nav-icon">📌</span> 1. المفاهيم الأساسية</a>
+        <a href="#dimensions" class="nav-link"><span class="nav-icon">💠</span> 2. الأبعاد الأربعة</a>
+        <a href="#svs" class="nav-link"><span class="nav-icon">⚙️</span> 3. نظام SVS</a>
+        <a href="#principles" class="nav-link"><span class="nav-icon">🧭</span> 4. المبادئ التوجيهية</a>
+        <a href="#svc" class="nav-link"><span class="nav-icon">⛓️</span> 5. سلسلة القيمة</a>
+        <a href="#practices" class="nav-link"><span class="nav-icon">🛠️</span> 6. الممارسات الإدارية</a>
+        <a href="#exam-tips" class="nav-link"><span class="nav-icon">🎓</span> 7. نصائح الامتحان</a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        
+        <!-- Section 1 -->
+        <section id="intro">
+            <h2><span class="num">01</span> المفاهيم الأساسية (Key Concepts)</h2>
+            <p>
+                في العصر الرقمي، لم تعد تكنولوجيا المعلومات مجرد داعم للأعمال، بل أصبحت هي العمل نفسه. تركز ITIL 4 على التحول من مجرد "تقديم الخدمات" إلى "خلق القيمة المشترك".
+            </p>
+            
+            <div class="deep-dive">
+                <span class="deep-dive-title">تعريف جوهري</span>
+                <p><strong>إدارة الخدمات (Service Management):</strong> هي مجموعة من القدرات التنظيمية المتخصصة لتمكين القيمة للعملاء في شكل خدمات.</p>
+                <p><strong>القيمة (Value):</strong> هي المنفعة المتصورة، والفائدة، والأهمية لشيء ما. تذكر دائماً: القيمة "ذاتية" (Subjective).</p>
+            </div>
+
+            <h3>1. علاقات الخدمة (Service Relationships)</h3>
+            <p>لا توجد خدمة تعمل في فراغ. تتكون علاقات الخدمة من ثلاثة أنشطة رئيسية:</p>
+            <div class="grid">
+                <div class="card">
+                    <span class="card-icon">🎁</span>
+                    <h4>توفير الخدمة (Service Provisioning)</h4>
+                    <p>الأنشطة التي يقوم بها المزود: إدارة الموارد، الوصول للمستخدمين، تنفيذ إجراءات الخدمة.</p>
+                </div>
+                <div class="card">
+                    <span class="card-icon">🛒</span>
+                    <h4>استهلاك الخدمة (Service Consumption)</h4>
+                    <p>الأنشطة التي يقوم بها العميل: إدارة موارد العميل اللازمة لاستخدام الخدمة، واستخدام الخدمة فعلياً.</p>
+                </div>
+                <div class="card">
+                    <span class="card-icon">🤝</span>
+                    <h4>إدارة علاقة الخدمة</h4>
+                    <p>الأنشطة المشتركة لضمان استمرار خلق القيمة المشترك (<span class="eng">Co-creation</span>).</p>
+                </div>
+            </div>
+
+            <h3>2. عروض الخدمة (Service Offerings)</h3>
+            <p>كيف يتم تغليف الخدمة وتقديمها للعميل؟</p>
+            <table class="info-table">
+                <tr>
+                    <th>المكون</th>
+                    <th>الوصف</th>
+                    <th>أمثلة</th>
+                </tr>
+                <tr>
+                    <td><strong>البضائع (Goods)</strong></td>
+                    <td>نقل ملكية شيء للعميل.</td>
+                    <td>هاتف محمول، خادم فيزيائي.</td>
+                </tr>
+                <tr>
+                    <td><strong>الوصول للموارد (Access to Resources)</strong></td>
+                    <td>منح ترخيص استخدام لفترة محددة (دون نقل ملكية).</td>
+                    <td>اشتراك Cloud، الدخول لشبكة الهاتف.</td>
+                </tr>
+                <tr>
+                    <td><strong>إجراءات الخدمة (Service Actions)</strong></td>
+                    <td>أفعال يقوم بها المزود لتلبية حاجة العميل.</td>
+                    <td>الدعم الفني، صيانة الأجهزة.</td>
+                </tr>
+            </table>
+
+            <div class="deep-dive">
+                <span class="deep-dive-title">معادلة القيمة</span>
+                <p>لكي تقدم الخدمة قيمة، يجب أن توفر أمرين معاً:</p>
+                <ul>
+                    <li><strong>Utility (المنفعة):</strong> ما تفعله الخدمة (Fit for purpose). هل تدعم الأداء؟ هل تزيل القيود؟</li>
+                    <li><strong>Warranty (الضمان):</strong> كيف تؤدي الخدمة عملها (Fit for use). هل هي متاحة (<span class="eng">Availability</span>)؟ هل هي آمنة (<span class="eng">Security</span>)؟ هل سعتها كافية (<span class="eng">Capacity</span>)؟ هل هي مستمرة (<span class="eng">Continuity</span>)؟</li>
+                </ul>
+                <p style="color: var(--danger); font-weight: bold;">تذكر: Utility + Warranty = Value</p>
+            </div>
+
+            <div class="quiz-box" id="quiz-1">
+                <div class="quiz-header"><h3>اختبار القسم الأول (10 أسئلة)</h3><span>Concepts Quiz</span></div>
+                <button class="start-btn" onclick="renderQuiz(1)">ابدأ الاختبار</button>
+                <div class="quiz-content"></div>
+            </div>
+        </section>
+
+        <!-- Section 2 -->
+        <section id="dimensions">
+            <h2><span class="num">02</span> الأبعاد الأربعة (The Four Dimensions)</h2>
+            <p>لضمان نهج شمولي (<span class="eng">Holistic Approach</span>)، يجب ألا نركز فقط على التكنولوجيا. أي خدمة ناجحة يجب أن توازن بين أربعة أبعاد.</p>
+            
+            <div class="grid">
+                <div class="card" style="border-top: 5px solid #3b82f6">
+                    <span class="card-icon">👥</span>
+                    <h4>1. المنظمات والأفراد (Organizations & People)</h4>
+                    <p>لا يكفي وجود هيكل تنظيمي. نحتاج إلى:</p>
+                    <ul>
+                        <li>ثقافة مؤسسية صحية (<span class="eng">Culture</span>).</li>
+                        <li>مهارات وكفاءات مشتركة.</li>
+                        <li>قيادة داعمة.</li>
+                    </ul>
+                </div>
+                <div class="card" style="border-top: 5px solid #ef4444">
+                    <span class="card-icon">💻</span>
+                    <h4>2. المعلومات والتكنولوجيا (Information & Technology)</h4>
+                    <p>تشمل المعلومات اللازمة لإدارة الخدمات والتقنيات الداعمة (AI, Cloud, Blockchain).</p>
+                    <p><strong>سؤال هام:</strong> هل التكنولوجيا متوافقة مع استراتيجية المنظمة الحالية؟</p>
+                </div>
+                <div class="card" style="border-top: 5px solid #f59e0b">
+                    <span class="card-icon">🚚</span>
+                    <h4>3. الشركاء والموردون (Partners & Suppliers)</h4>
+                    <p>كل منظمة هي مزود ومستهلك في آن واحد. يعتمد هذا البعد على استراتيجية المصادر (<span class="eng">Sourcing Strategy</span>) ومفهوم <strong>SIAM</strong> (تكامل وإدارة الخدمات).</p>
+                </div>
+                <div class="card" style="border-top: 5px solid #10b981">
+                    <span class="card-icon">🔄</span>
+                    <h4>4. تدفقات القيمة والعمليات (Value Streams & Processes)</h4>
+                    <p>كيف تترابط الأجزاء؟</p>
+                    <ul>
+                        <li><span class="eng">Value Stream:</span> سلسلة الخطوات التي تخلق وتوصل المنتجات والخدمات.</li>
+                        <li><span class="eng">Process:</span> مجموعة من الأنشطة المترابطة التي تحول المدخلات إلى مخرجات.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="deep-dive">
+                <span class="deep-dive-title">العوامل الخارجية</span>
+                <p>تؤثر العوامل الخارجية على الأبعاد الأربعة ولا يمكن للمنظمة التحكم فيها، وتختصر بـ <strong>PESTLE</strong>:</p>
+                <p>Political, Economic, Social, Technological, Legal, Environmental.</p>
+            </div>
+
+            <div class="quiz-box" id="quiz-2">
+                <div class="quiz-header"><h3>اختبار القسم الثاني (10 أسئلة)</h3><span>Dimensions Quiz</span></div>
+                <button class="start-btn" onclick="renderQuiz(2)">ابدأ الاختبار</button>
+                <div class="quiz-content"></div>
+            </div>
+        </section>
+
+        <!-- Section 3 -->
+        <section id="svs">
+            <h2><span class="num">03</span> نظام قيمة الخدمة (SVS)</h2>
+            <p>نظام قيمة الخدمة هو "المعمارية" الخاصة بـ ITIL 4. يوضح كيف تعمل جميع مكونات وأنشطة المنظمة معاً كـ "نظام" لتمكين خلق القيمة.</p>
+            
+            <div style="background: #e0f2fe; padding: 20px; border-radius: 8px; text-align: center; margin-bottom: 20px; font-weight: bold; color: var(--primary);">
+                Opportunity / Demand ➡️ <span style="color: var(--secondary);">SVS</span> ➡️ Value
+            </div>
+
+            <h3>المكونات الخمسة لـ SVS:</h3>
+            <ol style="font-size: 1.1em; line-height: 2;">
+                <li>
+                    <strong>المبادئ التوجيهية (Guiding Principles):</strong> توصيات يمكن تطبيقها في أي ظرف.
+                </li>
+                <li>
+                    <strong>الحوكمة (Governance):</strong> النظام الذي يتم من خلاله توجيه المنظمة والرقابة عليها.
+                    <br><span class="eng">Evaluate, Direct, Monitor</span> (التقييم، التوجيه، المراقبة).
+                </li>
+                <li>
+                    <strong>سلسلة قيمة الخدمة (Service Value Chain - SVC):</strong> مجموعة من الأنشطة التشغيلية المترابطة.
+                </li>
+                <li>
+                    <strong>الممارسات (Practices):</strong> مجموعات من الموارد التنظيمية المصممة لأداء العمل.
+                </li>
+                <li>
+                    <strong>التحسين المستمر (Continual Improvement):</strong> نشاط متكرر يتم تنفيذه على جميع المستويات لضمان تلبية التوقعات.
+                </li>
+            </ol>
+
+            <div class="deep-dive">
+                <span class="deep-dive-title">لماذا نحتاج SVS؟</span>
+                <p>الهدف الأساسي لـ SVS هو كسر "الصوامع" (<span class="eng">Silos</span>). العمل في صوامع (كل قسم يعمل منعزلاً) هو العدو الأول للقيمة والسرعة.</p>
+            </div>
+
+            <div class="quiz-box" id="quiz-3">
+                <div class="quiz-header"><h3>اختبار القسم الثالث (10 أسئلة)</h3><span>SVS Quiz</span></div>
+                <button class="start-btn" onclick="renderQuiz(3)">ابدأ الاختبار</button>
+                <div class="quiz-content"></div>
+            </div>
+        </section>
+
+        <!-- Section 4 -->
+        <section id="principles">
+            <h2><span class="num">04</span> المبادئ التوجيهية السبعة</h2>
+            <p>هذه المبادئ مستوحاة من Lean و Agile و DevOps. هي البوصلة التي توجهك عند اتخاذ القرارات الصعبة.</p>
+
+            <div class="grid">
+                <div class="card">
+                    <h4>1. Focus on value</h4>
+                    <p>قبل القيام بأي شيء، اسأل: "كيف يفيد هذا العميل؟". اعرف من هو عميلك وكيف يدرك القيمة.</p>
+                </div>
+                <div class="card">
+                    <h4>2. Start where you are</h4>
+                    <p>لا تمزق كل شيء وتبدأ من الصفر. قم بقياس الوضع الحالي بموضوعية (<span class="eng">Assess</span>) واستفد مما هو متاح.</p>
+                </div>
+                <div class="card">
+                    <h4>3. Progress iteratively with feedback</h4>
+                    <p>لا تحاول أكل الفيل دفعة واحدة. قسم العمل (Iterations)، وأنجز، واحصل على رأي العميل، ثم حسن.</p>
+                </div>
+                <div class="card">
+                    <h4>4. Collaborate and promote visibility</h4>
+                    <p>العمل خلف الأبواب المغلقة يؤدي للفشل. شارك البيانات، واجعل العمل مرئياً للجميع.</p>
+                </div>
+                <div class="card">
+                    <h4>5. Think and work holistically</h4>
+                    <p>لا تحسن جزءاً وتفسد الكل. انظر للأبعاد الأربعة وكيف يؤثر تغيير الكود على تجربة المستخدم.</p>
+                </div>
+                <div class="card">
+                    <h4>6. Keep it simple and practical</h4>
+                    <p>استخدم أقل عدد ممكن من الخطوات. إذا كانت العملية لا تخلق قيمة، تخلص منها.</p>
+                </div>
+                <div class="card">
+                    <h4>7. Optimize and automate</h4>
+                    <p>القاعدة الذهبية: بسّط وحسن العملية يدوياً أولاً، ثم قم بأتمتتها. "أتمتة عملية سيئة تمنحك عملية سيئة سريعة فقط".</p>
+                </div>
+            </div>
+
+            <div class="quiz-box" id="quiz-4">
+                <div class="quiz-header"><h3>اختبار القسم الرابع (10 أسئلة)</h3><span>Principles Quiz</span></div>
+                <button class="start-btn" onclick="renderQuiz(4)">ابدأ الاختبار</button>
+                <div class="quiz-content"></div>
+            </div>
+        </section>
+
+        <!-- Section 5 -->
+        <section id="svc">
+            <h2><span class="num">05</span> سلسلة قيمة الخدمة (SVC)</h2>
+            <p>هي النموذج التشغيلي المركزي. تخيلها كمجموعة من "مكعبات الليغو" التي يمكن ترتيبها بطرق مختلفة لإنشاء "تيارات قيمة" مختلفة.</p>
+
+            <table class="info-table">
+                <tr>
+                    <th width="20%">النشاط</th>
+                    <th>الغرض والمدخلات/المخرجات الرئيسية</th>
+                </tr>
+                <tr>
+                    <td><strong>Plan (التخطيط)</strong></td>
+                    <td>ضمان فهم مشترك للرؤية، الوضع الحالي، والاتجاه. تتعامل مع الاستراتيجية والمحافظ.</td>
+                </tr>
+                <tr>
+                    <td><strong>Improve (التحسين)</strong></td>
+                    <td>ضمان التحسين المستمر للمنتجات والخدمات والممارسات عبر جميع أنشطة السلسلة.</td>
+                </tr>
+                <tr>
+                    <td><strong>Engage (المشاركة)</strong></td>
+                    <td>توفير فهم جيد لاحتياجات أصحاب المصلحة، الشفافية، والعلاقات المستمرة. (كل تفاعل مع المستخدم يبدأ هنا).</td>
+                </tr>
+                <tr>
+                    <td><strong>Design & Transition</strong></td>
+                    <td>التأكد من أن المنتجات والخدمات تلبي توقعات الجودة والتكلفة والوقت قبل طرحها.</td>
+                </tr>
+                <tr>
+                    <td><strong>Obtain/Build</strong></td>
+                    <td>ضمان توفر مكونات الخدمة (سواء بالشراء أو التطوير البرمجي) عند الحاجة.</td>
+                </tr>
+                <tr>
+                    <td><strong>Deliver & Support</strong></td>
+                    <td>ضمان تسليم الخدمات ودعمها (تشغيل الخدمة، حل المشاكل) وفقاً للمواصفات.</td>
+                </tr>
+            </table>
+
+            <div class="deep-dive">
+                <span class="deep-dive-title">سيناريو تطبيقي</span>
+                <p><strong>مثال: إصلاح خطأ برمجي (Value Stream)</strong></p>
+                <p>1. <strong>Engage:</strong> العميل يبلغ عن الخطأ.<br>
+                2. <strong>Deliver & Support:</strong> الدعم الفني يؤكد الخطأ.<br>
+                3. <strong>Obtain/Build:</strong> المبرمج يكتب التصحيح (Patch).<br>
+                4. <strong>Design & Transition:</strong> اختبار التصحيح ونشره.<br>
+                5. <strong>Deliver & Support:</strong> إغلاق البلاغ وإعلام العميل.</p>
+            </div>
+
+            <div class="quiz-box" id="quiz-5">
+                <div class="quiz-header"><h3>اختبار القسم الخامس (10 أسئلة)</h3><span>SVC Quiz</span></div>
+                <button class="start-btn" onclick="renderQuiz(5)">ابدأ الاختبار</button>
+                <div class="quiz-content"></div>
+            </div>
+        </section>
+
+        <!-- Section 6 -->
+        <section id="practices">
+            <h2><span class="num">06</span> الممارسات الإدارية (Management Practices)</h2>
+            <p>يحتوي ITIL 4 على 34 ممارسة. سنركز بعمق على أهم الممارسات التي تأتي في الامتحان.</p>
+
+            <div class="grid">
+                <div class="card">
+                    <h4>Incident Management (إدارة الحوادث)</h4>
+                    <p><strong>الهدف:</strong> تقليل التأثير السلبي واستعادة التشغيل العادي بأسرع وقت.</p>
+                    <p><strong>التفاصيل:</strong></p>
+                    <ul>
+                        <li><span class="eng">Incident:</span> انقطاع غير مخطط له.</li>
+                        <li><span class="eng">Swarming:</span> أسلوب حديث يعتمد على تجمّع الخبراء لحل الحادث فوراً بدلاً من التصعيد التقليدي (Tier 1, Tier 2).</li>
+                        <li>الأولوية تحدد حسب <span class="eng">Impact</span> (التأثير) و <span class="eng">Urgency</span> (الإلحاح).</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>Problem Management (إدارة المشاكل)</h4>
+                    <p><strong>الهدف:</strong> تقليل احتمالية وتأثير الحوادث بتحديد الأسباب الجذرية.</p>
+                    <p><strong>التفاصيل:</strong></p>
+                    <ul>
+                        <li><span class="eng">Problem:</span> سبب لواحد أو أكثر من الحوادث.</li>
+                        <li><span class="eng">Known Error:</span> مشكلة تم تحليلها ولها حل مؤقت (<span class="eng">Workaround</span>) ولكن لم تحل جذرياً بعد.</li>
+                        <li>المراحل: تحديد المشكلة ⬅️ السيطرة على المشكلة ⬅️ السيطرة على الخطأ.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>Change Enablement (تمكين التغيير)</h4>
+                    <p><strong>الهدف:</strong> زيادة التغييرات الناجحة بتقليل المخاطر.</p>
+                    <p><strong>الأنواع الثلاثة:</strong></p>
+                    <ol>
+                        <li><strong>Standard:</strong> روتيني، منخفض المخاطر، موثق، موافق عليه مسبقاً (Pre-authorized).</li>
+                        <li><strong>Normal:</strong> يحتاج جدولة وموافقة من سلطة التغيير (<span class="eng">Change Authority</span>).</li>
+                        <li><strong>Emergency:</strong> طارئ، يجب تنفيذه فوراً، تسريع الموافقة (وليس إلغاؤها).</li>
+                    </ol>
+                </div>
+
+                <div class="card">
+                    <h4>Service Desk (مكتب الخدمة)</h4>
+                    <p>نقطة الاتصال الوحيدة (<span class="eng">SPOC</span>) للمستخدمين.</p>
+                    <p>يتعامل مع الحوادث وطلبات الخدمة. لم يعد مجرد "دعم فني"، بل هو واجهة التعاطف والتواصل مع المستخدم. يمكن أن يكون فعلياً أو افتراضياً أو أوتوماتيكياً.</p>
+                </div>
+
+                <div class="card">
+                    <h4>Service Level Management</h4>
+                    <p>وضع أهداف واضحة لمستويات الخدمة.</p>
+                    <ul>
+                        <li><span class="eng">SLA:</span> اتفاق بين المزود والعميل.</li>
+                        <li><span class="eng">OLA:</span> اتفاق داخلي بين فرق المزود.</li>
+                        <li><span class="eng">Watermelon Effect:</span> عندما تكون تقارير SLA خضراء (ناجحة) لكن العميل غير راضٍ (أحمر من الداخل) لأن المقاييس لا تعكس التجربة الحقيقية.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h4>Release vs. Deployment</h4>
+                    <p>هذا فرق جوهري:</p>
+                    <ul>
+                        <li><strong>Release Management:</strong> جعل الميزات والخدمات "متاحة" للاستخدام (جانب الأعمال).</li>
+                        <li><strong>Deployment Management:</strong> نقل المكونات التقنية إلى البيئة الحية (جانب تقني).</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="quiz-box" id="quiz-6">
+                <div class="quiz-header"><h3>اختبار القسم السادس (10 أسئلة)</h3><span>Practices Quiz</span></div>
+                <button class="start-btn" onclick="renderQuiz(6)">ابدأ الاختبار</button>
+                <div class="quiz-content"></div>
+            </div>
+        </section>
+
+        <!-- Exam Tips Section -->
+        <section id="exam-tips">
+            <h2><span class="num">07</span> نصائح الامتحان (Exam Tips)</h2>
+            <div class="deep-dive">
+                <span class="deep-dive-title">استراتيجية الحل</span>
+                <ul>
+                    <li><strong>اقرأ السؤال بعناية:</strong> انتبه لكلمات مثل (MUST, BEST, NOT, ALWAYS).</li>
+                    <li><strong>فكر بعقلية ITIL:</strong> انسَ كيف تعمل شركتك حالياً. أجب بناءً على الكتاب.</li>
+                    <li><strong>User vs Customer:</strong> المستخدم يستخدم الخدمة، العميل يحدد المتطلبات ويدفع.</li>
+                    <li><strong>Incident vs Problem:</strong> الحادث = "أصلحه بسرعة". المشكلة = "لماذا حدث؟".</li>
+                    <li><strong>Output vs Outcome:</strong> المخرج = "تقرير". النتيجة = "قرار صائب".</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- JAVASCRIPT LOGIC -->
+<script>
+    // --- Data: 60 Questions ---
+    const quizData = {
+        1: [ // Concepts
+            {q: "Which term describes the functionality of a service (what the service does)?", a: ["Warranty", "Cost", "Utility", "Risk"], c: 2, j: "المنفعة (Utility) تعني 'صلاحية الغرض' ووظيفة الخدمة."},
+            {q: "What is Warranty?", a: ["Assurance that a service will meet requirements", "The price of the service", "What the service does", "The outcome"], c: 0, j: "الضمان يتعلق بـ 'صلاحية الاستخدام' (Availability, Capacity, Security)."},
+            {q: "Who authorizes the budget for service consumption?", a: ["User", "Customer", "Sponsor", "Supplier"], c: 2, j: "الراعي (Sponsor) هو المسؤول المالي."},
+            {q: "Which relationship concept involves working together to create value?", a: ["Service Provision", "Value Co-creation", "Service Consumption", "SLA"], c: 1, j: "خلق القيمة المشترك هو جوهر ITIL 4."},
+            {q: "A service removes risks from the consumer. What else does it impose?", a: ["New risks", "Guaranteed profit", "Utility only", "Zero cost"], c: 0, j: "الخدمة تزيل مخاطر لكنها قد تفرض مخاطر جديدة (مثل الاعتماد على المزود)."},
+            {q: "What is an Output?", a: ["A tangible deliverable", "A result", "Value", "Risk"], c: 0, j: "المخرجات (Outputs) هي نواتج ملموسة، بينما النتائج (Outcomes) هي ما يريد العميل تحقيقه."},
+            {q: "What is an Outcome?", a: ["A result for a stakeholder", "A file produced", "A server installed", "A report"], c: 0, j: "النتيجة (Outcome) هي الأثر أو الفائدة النهائية."},
+            {q: "Which acts as the service provider?", a: ["An organization providing services", "The user", "The sponsor", "The consumer"], c: 0, j: "مزود الخدمة هو من يقدم الخدمة."},
+            {q: "Cost refers to?", a: ["Money spent on an activity", "The functionality", "The assurance", "The result"], c: 0, j: "التكلفة هي الأموال أو الموارد المستهلكة."},
+            {q: "Service Consumption includes?", a: ["Management of resources", "User, Customer, Sponsor", "Developing code", "Selling products"], c: 1, j: "استهلاك الخدمة يشمل أدوار المستخدم والعميل والراعي."}
+        ],
+        2: [ // Dimensions
+            {q: "Which dimension includes culture and skills?", a: ["Information & Technology", "Organizations & People", "Partners & Suppliers", "Value Streams"], c: 1, j: "البعد الأول يركز على الأفراد والثقافة والمهارات."},
+            {q: "Which dimension considers Artificial Intelligence and Cloud?", a: ["Organizations & People", "Information & Technology", "Partners & Suppliers", "Value Streams"], c: 1, j: "البعد الثاني يركز على التكنولوجيا والمعلومات."},
+            {q: "Which dimension deals with contracts and relationships?", a: ["Information & Technology", "Partners & Suppliers", "Organizations & People", "Value Streams"], c: 1, j: "البعد الثالث يركز على الموردين والعقود."},
+            {q: "What is a PESTLE factor?", a: ["Internal politics", "Technological (External)", "Team skills", "Server capacity"], c: 1, j: "عوامل PESTLE هي عوامل خارجية تؤثر على المنظمة."},
+            {q: "Which dimension is concerned with how activities are integrated?", a: ["Value Streams & Processes", "Organizations & People", "Partners & Suppliers", "Information & Technology"], c: 0, j: "البعد الرابع يركز على سير العمل والعمليات."},
+            {q: "What does 'Sourcing Strategy' relate to?", a: ["Information & Technology", "Partners & Suppliers", "Value Streams", "Organizations & People"], c: 1, j: "استراتيجية المصادر (بناء داخلي vs شراء خارجي) تتبع الشركاء والموردين."},
+            {q: "Workflow management systems are part of which dimension?", a: ["Information & Technology", "Partners & Suppliers", "Organizations & People", "Value Streams"], c: 0, j: "أنظمة التكنولوجيا تتبع بعد المعلومات والتكنولوجيا."},
+            {q: "Organizational structure is part of?", a: ["Value Streams", "Partners & Suppliers", "Organizations & People", "Information & Technology"], c: 2, j: "الهيكل التنظيمي جزء من بعد المنظمات والأفراد."},
+            {q: "Failure to address all four dimensions may lead to?", a: ["Success", "Undeliverable services", "Better quality", "Cost reduction"], c: 1, j: "يجب مراعاة جميع الأبعاد لتجنب الفشل."},
+            {q: "Legal and Environmental factors are part of?", a: ["PESTLE", "SWOT", "SVS", "SVC"], c: 0, j: "القانونية والبيئية هي جزء من عوامل PESTLE."}
+        ],
+        3: [ // SVS
+            {q: "What is the input to the SVS?", a: ["Value", "Opportunity/Demand", "Products", "Practices"], c: 1, j: "مدخلات النظام هي الفرص والطلب."},
+            {q: "What is the output of the SVS?", a: ["Opportunity", "Demand", "Value", "Plan"], c: 2, j: "مخرجات النظام هي القيمة."},
+            {q: "Which component of SVS provides directions and control?", a: ["Governance", "Practices", "SVC", "Continual Improvement"], c: 0, j: "الحوكمة مسؤولة عن التوجيه والرقابة."},
+            {q: "Which is NOT a component of SVS?", a: ["Governance", "Guiding Principles", "Project Management", "Practices"], c: 2, j: "إدارة المشاريع هي ممارسة، وليست مكوناً رئيسياً من مكونات SVS الخمسة."},
+            {q: "What represents the operational activities in SVS?", a: ["Guiding Principles", "Service Value Chain", "Governance", "Opportunity"], c: 1, j: "سلسلة القيمة (SVC) تمثل الأنشطة التشغيلية."},
+            {q: "SVS stands for?", a: ["Service Value System", "Service Value Strategy", "System Value Service", "Standard Value System"], c: 0, j: "نظام قيمة الخدمة."},
+            {q: "Which component ensures alignment with organizational needs?", a: ["Governance", "Practices", "SVC", "SVS"], c: 0, j: "الحوكمة تضمن توافق الأعمال."},
+            {q: "Continual Improvement applies to?", a: ["Only Practices", "Only Services", "The entire SVS", "Only Technology"], c: 2, j: "التحسين المستمر يطبق على النظام بالكامل."},
+            {q: "Sets of organizational resources are called?", a: ["Practices", "Governance", "Principles", "Outputs"], c: 0, j: "الممارسات هي مجموعات من الموارد لأداء العمل."},
+            {q: "Guiding Principles are used to?", a: ["Control budget", "Guide decision making", "Create software", "Deliver hardware"], c: 1, j: "المبادئ توجه القرارات في جميع الظروف."}
+        ],
+        4: [ // Principles
+            {q: "Which principle focuses on understanding the service consumer?", a: ["Focus on value", "Start where you are", "Keep it simple", "Optimize and automate"], c: 0, j: "التركيز على القيمة يتطلب معرفة من هو العميل."},
+            {q: "Assessing the current state is part of?", a: ["Start where you are", "Focus on value", "Think holistically", "Collaborate"], c: 0, j: "ابدأ من حيث أنت يعني تقييم الوضع الحالي."},
+            {q: "Breaking work into smaller chunks refers to?", a: ["Progress iteratively with feedback", "Focus on value", "Optimize and automate", "Think holistically"], c: 0, j: "التقدم التكراري يعني تقسيم العمل."},
+            {q: "Removing waste and non-value adding steps is?", a: ["Keep it simple and practical", "Start where you are", "Collaborate", "Think holistically"], c: 0, j: "التبسيط يعني إزالة الخطوات غير الضرورية."},
+            {q: "'Working in silos' is discouraged by which principle?", a: ["Collaborate and promote visibility", "Start where you are", "Optimize and automate", "Keep it simple"], c: 0, j: "التعاون يمنع العمل في جزر منعزلة (Silos)."},
+            {q: "Considering the four dimensions is part of?", a: ["Think and work holistically", "Start where you are", "Focus on value", "Optimize and automate"], c: 0, j: "التفكير الشمولي يعني النظر للأبعاد الأربعة."},
+            {q: "Automation should come after?", a: ["Buying software", "Optimization", "Hiring staff", "Selling"], c: 1, j: "التحسين (Optimization) يجب أن يسبق الأتمتة."},
+            {q: "Sharing data and information relates to?", a: ["Collaborate and promote visibility", "Start where you are", "Keep it simple", "Focus on value"], c: 0, j: "تعزيز الرؤية يتطلب مشاركة البيانات."},
+            {q: "Using the minimum number of steps relates to?", a: ["Keep it simple and practical", "Think holistically", "Start where you are", "Focus on value"], c: 0, j: "استخدام أقل عدد خطوات هو التبسيط."},
+            {q: "Which principle recommends using existing resources?", a: ["Start where you are", "Focus on value", "Progress iteratively", "Optimize and automate"], c: 0, j: "استخدم ما هو متاح بدلاً من البدء من الصفر."}
+        ],
+        5: [ // SVC
+            {q: "Which SVC activity ensures shared understanding of vision?", a: ["Plan", "Improve", "Engage", "Deliver & Support"], c: 0, j: "التخطيط (Plan) يضمن فهم الرؤية."},
+            {q: "Which activity deals with buying components?", a: ["Obtain/Build", "Design & Transition", "Engage", "Deliver & Support"], c: 0, j: "الحصول/البناء يعني شراء أو تطوير المكونات."},
+            {q: "Ensuring services meet agreed specifications depends on?", a: ["Deliver & Support", "Plan", "Improve", "Engage"], c: 0, j: "التسليم والدعم يضمن العمل وفق المواصفات."},
+            {q: "Meeting stakeholder expectations for quality and cost is?", a: ["Design & Transition", "Plan", "Improve", "Obtain/Build"], c: 0, j: "التصميم والانتقال يركز على الجودة والتكلفة والوقت."},
+            {q: "Which activity provides a good understanding of needs?", a: ["Engage", "Plan", "Improve", "Design & Transition"], c: 0, j: "المشاركة (Engage) توفر فهم الاحتياجات."},
+            {q: "Creating a new service blueprint happens in?", a: ["Design & Transition", "Engage", "Deliver & Support", "Improve"], c: 0, j: "تصميم الخدمة."},
+            {q: "User support and incident resolution happen in?", a: ["Deliver & Support", "Plan", "Engage", "Design & Transition"], c: 0, j: "حل المشاكل ودعم المستخدم جزء من التسليم والدعم."},
+            {q: "Performance reports are analyzed in?", a: ["Improve", "Obtain/Build", "Deliver & Support", "Design & Transition"], c: 0, j: "تحليل الأداء جزء من التحسين."},
+            {q: "Acquiring new hardware is part of?", a: ["Obtain/Build", "Plan", "Engage", "Improve"], c: 0, j: "الحصول على عتاد."},
+            {q: "Interacting with the customer is primarily?", a: ["Engage", "Plan", "Obtain/Build", "Improve"], c: 0, j: "التواصل هو Engage."}
+        ],
+        6: [ // Practices
+            {q: "Which practice focuses on restoring normal service operation quickly?", a: ["Incident Management", "Problem Management", "Change Control", "Service Level Management"], c: 0, j: "إدارة الحوادث تهدف للسرعة."},
+            {q: "What is the root cause of one or more incidents?", a: ["Problem", "Incident", "Event", "Change"], c: 0, j: "المشكلة هي السبب الجذري."},
+            {q: "A 'Known Error' is managed by?", a: ["Problem Management", "Incident Management", "Change Control", "Service Desk"], c: 0, j: "الأخطاء المعروفة تتبع إدارة المشاكل."},
+            {q: "Which practice manages Standard, Normal, and Emergency types?", a: ["Change Enablement", "Incident Management", "Problem Management", "Service Desk"], c: 0, j: "التحكم في التغيير."},
+            {q: "A pre-authorized, low-risk change is called?", a: ["Standard Change", "Normal Change", "Emergency Change", "Major Change"], c: 0, j: "التغيير القياسي (Standard) معتمد مسبقاً."},
+            {q: "Which practice is the Single Point of Contact (SPOC)?", a: ["Service Desk", "Incident Management", "Problem Management", "Relationship Management"], c: 0, j: "مكتب الخدمة هو نقطة الاتصال."},
+            {q: "The 'Watermelon Effect' relates to?", a: ["Service Level Management", "Incident Management", "Change Control", "Security Management"], c: 0, j: "تأثير البطيخة (أخضر من الخارج أحمر من الداخل) يتعلق بـ SLAs."},
+            {q: "Which practice handles user requests like password reset?", a: ["Service Request Management", "Problem Management", "Change Control", "Strategy Management"], c: 0, j: "إدارة طلبات الخدمة."},
+            {q: "Moving new software to live environment is?", a: ["Deployment Management", "Release Management", "Change Control", "Incident Management"], c: 0, j: "إدارة النشر (Deployment) تعني نقل المكونات للبيئة الحية."},
+            {q: "Which practice ensures the organization continually co-creates value?", a: ["Relationship Management", "Service Desk", "Incident Management", "Deployment Management"], c: 0, j: "إدارة العلاقات."}
+        ]
+    };
+
+    // --- Quiz Logic ---
+    function renderQuiz(sectionId) {
+        const container = document.querySelector(`#quiz-${sectionId} .quiz-content`);
+        const btn = document.querySelector(`#quiz-${sectionId} .start-btn`);
+        
+        if(container.innerHTML !== "") return;
+        btn.style.display = 'none';
+        
+        let html = '';
+        quizData[sectionId].forEach((item, index) => {
+            html += `
+            <div class="question-container" style="animation-delay: ${index * 0.1}s">
+                <div class="q-text"><strong>Q${index+1}:</strong> ${item.q}</div>
+                <div class="options">
+                    ${item.a.map((opt, i) => `
+                        <button class="opt-btn" onclick="checkAnswer(this, ${i}, ${item.c}, '${item.j}')">
+                            ${opt}
+                        </button>
+                    `).join('')}
+                </div>
+                <div class="justification"></div>
+            </div>`;
+        });
+        
+        container.innerHTML = html;
+        container.querySelectorAll('.question-container').forEach(q => q.style.display = 'block');
+    }
+
+    function checkAnswer(btn, selectedIndex, correctIndex, justification) {
+        const parent = btn.parentElement;
+        const allBtns = parent.querySelectorAll('.opt-btn');
+        const justBox = parent.nextElementSibling;
+
+        allBtns.forEach(b => b.classList.add('disabled'));
+
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            justBox.style.background = '#dcfce7';
+            justBox.style.color = '#166534';
+            justBox.innerHTML = `<strong>✔ إجابة صحيحة!</strong><br>${justification}`;
+        } else {
+            btn.classList.add('wrong');
+            allBtns[correctIndex].classList.add('correct');
+            justBox.style.background = '#fee2e2';
+            justBox.style.color = '#991b1b';
+            justBox.innerHTML = `<strong>✘ إجابة خاطئة.</strong><br>${justification}`;
+        }
+        justBox.style.display = 'block';
+    }
+
+    // --- UI Logic: Scroll Spy & Progress Bar ---
+    const progressBar = document.getElementById("progressBar");
+    const sections = document.querySelectorAll("section");
+    const navLinks = document.querySelectorAll(".nav-link");
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1 });
+
+    sections.forEach(sec => observer.observe(sec));
+
+    window.addEventListener("scroll", () => {
+        let current = "";
+        
+        // Progress Bar
+        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (winScroll / height) * 100;
+        progressBar.style.width = scrolled + "%";
+
+        // Active Link
+        sections.forEach((section) => {
+            const sectionTop = section.offsetTop;
+            if (scrollY >= (sectionTop - 200)) {
+                current = section.getAttribute("id");
+            }
+        });
+
+        navLinks.forEach((link) => {
+            link.classList.remove("active");
+            if (link.getAttribute("href").includes(current)) {
+                link.classList.add("active");
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

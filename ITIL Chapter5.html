@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITIL 4: Management Practices (Chapter 5) Quiz</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #e74c3c; /* Red/Orange theme for Practices */
+            --accent: #f1c40f;
+            --light: #fdedec;
+            --success: #27ae60;
+            --danger: #c0392b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fdf2e9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            font-weight: bold;
+        }
+
+        .score-box {
+            color: var(--secondary);
+        }
+
+        .question-box {
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            border: 2px solid var(--light);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--light);
+            border-color: var(--secondary);
+        }
+
+        .option-btn.selected {
+            border-color: var(--secondary);
+            background-color: #fadbd8;
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background-color: #d5f5e3;
+            color: var(--success);
+        }
+
+        .option-btn.wrong {
+            border-color: var(--danger);
+            background-color: #fadbd8;
+            color: var(--danger);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        button.control-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            transition: opacity 0.2s;
+        }
+
+        #submit-btn { background-color: var(--success); }
+        #skip-btn { background-color: var(--primary); }
+        #next-btn { background-color: var(--secondary); display: none; }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .hint-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff8e1;
+            border-right: 5px solid var(--accent);
+            display: none;
+            direction: rtl;
+            font-family: 'Tahoma', sans-serif;
+            line-height: 1.6;
+        }
+
+        .hint-title {
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: var(--light);
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--secondary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* End Screen */
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+        .result-score {
+            font-size: 3rem;
+            color: var(--secondary);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>ITIL 4: Management Practices</h1>
+        <div class="stats">
+            <span id="question-count">Q: 1 / 100</span>
+            <span class="score-box" id="score-display">Score: 0</span>
+        </div>
+    </header>
+    
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <div id="quiz-area">
+        <div class="question-box">
+            <div class="question-text" id="question-text">
+                <!-- Question goes here -->
+            </div>
+            <div class="options" id="options-container">
+                <!-- Options go here -->
+            </div>
+        </div>
+
+        <div class="hint-box" id="hint-box">
+            <span class="hint-title">💡 Explanation & Hint:</span>
+            <span id="hint-text"></span>
+        </div>
+
+        <div class="controls">
+            <button id="skip-btn" class="control-btn" onclick="skipQuestion()">Skip Question ⏩</button>
+            <button id="submit-btn" class="control-btn" onclick="submitAnswer()">Submit Answer ✅</button>
+            <button id="next-btn" class="control-btn" onclick="nextQuestion()">Next Question ➡</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="result-screen">
+        <h2>Quiz Completed!</h2>
+        <p>Your Final Score:</p>
+        <div class="result-score" id="final-score">0</div>
+        <p id="final-message"></p>
+        <button class="control-btn" style="background-color: var(--secondary);" onclick="location.reload()">Restart Quiz</button>
+    </div>
+</div>
+
+<script>
+const questions = [
+    // --- INTRO & ORIGINS ---
+    {
+        q: "From where have 'General Management Practices' been adopted and adapted?",
+        options: ["Technology management domains.", "General business management domains.", "Service management industries.", "Software development."],
+        answer: 1,
+        hint: "ممارسات الإدارة العامة (General Management Practices) تم تبنيها من مجالات إدارة الأعمال العامة."
+    },
+    {
+        q: "From where have 'Technical Management Practices' been adapted?",
+        options: ["General business domains.", "Service management industries.", "Technology management domains.", "Human resources."],
+        answer: 2,
+        hint: "الممارسات الفنية (Technical Management Practices) تم تكييفها من مجالات إدارة التكنولوجيا."
+    },
+
+    // --- GENERAL MANAGEMENT PRACTICES ---
+    
+    // Architecture Management
+    {
+        q: "Which architecture view describes the logical and physical data assets of the organization?",
+        options: ["Business architecture.", "Service architecture.", "Information systems architecture.", "Environmental architecture."],
+        answer: 2,
+        hint: "بنية نظم المعلومات (Information systems architecture) تصف أصول البيانات المنطقية والمادية."
+    },
+    {
+        q: "What is the primary purpose of Architecture Management?",
+        options: ["To manage complex change in a structured and Agile way.", "To fix broken servers.", "To manage HR.", "To write code."],
+        answer: 0,
+        hint: "الغرض هو إدارة التغيير المعقد (Complex change) بطريقة منظمة ورشيقة."
+    },
+
+    // Continual Improvement
+    {
+        q: "Who is responsible for Continual Improvement?",
+        options: ["Only the Continual Improvement Manager.", "Only the Service Desk.", "Everyone in the organization.", "Only external consultants."],
+        answer: 2,
+        hint: "التحسين المستمر (Continual Improvement) هو مسؤولية الجميع (Everyone)."
+    },
+    {
+        q: "What is a CIR?",
+        options: ["Critical Incident Report.", "Continual Improvement Register.", "Customer Information Request.", "Change Initiation Record."],
+        answer: 1,
+        hint: "CIR هو سجل التحسين المستمر (Continual Improvement Register) لتتبع أفكار التحسين."
+    },
+
+    // Information Security
+    {
+        q: "Information Security Management balances which three aspects?",
+        options: ["Prevention, Detection, Correction.", "Plan, Do, Check.", "Time, Cost, Quality.", "Confidentiality, Speed, Profit."],
+        answer: 0,
+        hint: "توازن بين المنع (Prevention)، الكشف (Detection)، والتصحيح (Correction)."
+    },
+    {
+        q: "Non-repudiation refers to:",
+        options: ["Ensuring someone is who they claim to be.", "Ensuring someone can't deny they took an action.", "Recovering data.", "Preventing hacks."],
+        answer: 1,
+        hint: "عدم التنصل (Non-repudiation) يعني ضمان عدم قدرة الشخص على إنكار (Deny) قيامه بإجراء ما."
+    },
+
+    // Knowledge Management
+    {
+        q: "How does ITIL define 'Knowledge' in the context of Knowledge Management?",
+        options: ["Simply raw data.", "The use of information in a particular context.", "Written documents only.", "Software databases."],
+        answer: 1,
+        hint: "المعرفة هي استخدام المعلومات في سياق معين (Particular context)."
+    },
+    {
+        q: "Knowledge management aims to handle both formal/documented knowledge and:",
+        options: ["Informal/tacit knowledge.", "Wrong knowledge.", "Future knowledge.", "Secret knowledge."],
+        answer: 0,
+        hint: "تهدف لإدارة المعرفة غير الرسمية/الضمنية (Tacit knowledge) أيضاً."
+    },
+
+    // Measurement and Reporting
+    {
+        q: "What is a 'Critical Success Factor' (CSF)?",
+        options: ["A metric to evaluate success.", "A necessary precondition for the achievement of intended results.", "A report.", "A manager."],
+        answer: 1,
+        hint: "عامل النجاح الحاسم (CSF) هو شرط مسبق ضروري (Necessary precondition) لتحقيق النتائج."
+    },
+    {
+        q: "What is the risk of focusing too closely on individual KPIs?",
+        options: ["Driving inappropriate or unsuitable behaviors.", "Saving too much money.", "Working too fast.", "Improving quality."],
+        answer: 0,
+        hint: "التركيز على KPIs الفردية قد يدفع لسلوكيات غير مناسبة (Inappropriate behaviors)."
+    },
+
+    // Organizational Change Management (OCM)
+    {
+        q: "How does Organizational Change Management (OCM) differ from Change Control?",
+        options: ["OCM manages people/human aspects; Change Control manages products/services.", "They are the same.", "OCM is for hardware; Change Control is for software.", "OCM is faster."],
+        answer: 0,
+        hint: "OCM تدير الجوانب البشرية (People aspects)، بينما Change Control تدير تغييرات المنتجات/الخدمات."
+    },
+    {
+        q: "Which of the following is an activity of OCM?",
+        options: ["Resistance management.", "Coding.", "Server patching.", "Budgeting."],
+        answer: 0,
+        hint: "إدارة المقاومة (Resistance management) هي نشاط أساسي في OCM."
+    },
+
+    // Portfolio Management
+    {
+        q: "The purpose of Portfolio Management is to ensure the right mix of:",
+        options: ["Programmes, projects, products, and services.", "Staff and managers.", "Hardware and software.", "Profits and losses."],
+        answer: 0,
+        hint: "تضمن المزيج الصحيح من البرامج والمشاريع والمنتجات والخدمات (Mix of programmes, projects, products, services)."
+    },
+    {
+        q: "Which portfolio tracks the complete set of products/services managed by the organization?",
+        options: ["Project portfolio.", "Customer portfolio.", "Product/service portfolio.", "Application portfolio."],
+        answer: 2,
+        hint: "محفظة المنتجات/الخدمات (Product/service portfolio)."
+    },
+
+    // Project Management
+    {
+        q: "Which project method works best where requirements are uncertain and evolve rapidly?",
+        options: ["Waterfall.", "Agile.", "Prince2 only.", "Fixed-price."],
+        answer: 1,
+        hint: "الطريقة الرشيقة (Agile) هي الأفضل للمتطلبات غير المؤكدة والمتطورة."
+    },
+    {
+        q: "The Waterfall method works best when:",
+        options: ["Requirements are known upfront and unlikely to change.", "Speed is the only priority.", "Requirements are unknown.", "Teams are distributed."],
+        answer: 0,
+        hint: "الشلال (Waterfall) أفضل عندما تكون المتطلبات معروفة مسبقاً (Known upfront)."
+    },
+
+    // Relationship Management
+    {
+        q: "Relationship Management focuses on relationships at which levels?",
+        options: ["Strategic and tactical.", "Operational only.", "Personal only.", "Financial only."],
+        answer: 0,
+        hint: "تركز على المستويات الاستراتيجية والتكتيكية (Strategic and tactical)."
+    },
+    {
+        q: "Does Relationship Management apply only to customers?",
+        options: ["Yes.", "No, it applies to all relevant stakeholders including internal and external.", "Only to paying customers.", "Only to suppliers."],
+        answer: 1,
+        hint: "لا، تنطبق على جميع أصحاب المصلحة (All stakeholders)."
+    },
+
+    // Risk Management
+    {
+        q: "Risk is associated with:",
+        options: ["Only threats.", "Only opportunities.", "Both threats and opportunities.", "Neither."],
+        answer: 2,
+        hint: "الخطر يرتبط بالتهديدات (Threats) والفرص (Opportunities)."
+    },
+    {
+        q: "The three main steps to handle risk are:",
+        options: ["Identify, Assess, Treat.", "Ignore, Hide, Run.", "Plan, Build, Run.", "Buy, Sell, Trade."],
+        answer: 0,
+        hint: "خطوات التعامل مع الخطر: تحديد (Identify)، تقييم (Assess)، معالجة (Treat)."
+    },
+
+    // Service Financial Management
+    {
+        q: "Which activity predicts and controls the income and expenditure?",
+        options: ["Budgeting/costing.", "Accounting.", "Charging.", "Auditing."],
+        answer: 0,
+        hint: "الميزانية/التكاليف (Budgeting/costing) تتنبأ وتتحكم في الدخل والنفقات."
+    },
+    {
+        q: "Which activity allows the organization to invoice service consumers?",
+        options: ["Accounting.", "Charging.", "Budgeting.", "Reporting."],
+        answer: 1,
+        hint: "تحصيل الرسوم (Charging) هو إصدار الفواتير للمستهلكين."
+    },
+
+    // Strategy Management
+    {
+        q: "Strategy management is responsible for:",
+        options: ["Defining the organization's priorities and direction.", "Daily operations.", "Fixing bugs.", "Answering phones."],
+        answer: 0,
+        hint: "مسؤولة عن تحديد أولويات واتجاه المنظمة (Direction)."
+    },
+
+    // Supplier Management
+    {
+        q: "Which relationship type involves procurement from one supplier who supplies all services directly or via integration?",
+        options: ["Multi-sourcing.", "Single source or partnership.", "Commodity supply.", "Insourcing."],
+        answer: 1,
+        hint: "المصدر الوحيد أو الشراكة (Single source)."
+    },
+    {
+        q: "What is 'Insourcing'?",
+        options: ["Products/services are developed/delivered internally.", "Buying from overseas.", "Using multiple vendors.", "Using a broker."],
+        answer: 0,
+        hint: "التوريد الداخلي (Insourcing) يعني العمل داخلياً."
+    },
+
+    // Workforce and Talent Management
+    {
+        q: "Organizational velocity is influenced by:",
+        options: ["The speed and effectiveness of the workforce.", "The internet speed.", "The server speed.", "The car speed."],
+        answer: 0,
+        hint: "تتأثر بسرعة وفعالية القوى العاملة (Workforce)."
+    },
+
+    // --- SERVICE MANAGEMENT PRACTICES ---
+
+    // Availability Management
+    {
+        q: "MTBF (Mean Time Between Failures) measures:",
+        options: ["How quickly service is restored.", "How frequently the service fails.", "The total uptime.", "The cost of failure."],
+        answer: 1,
+        hint: "MTBF يقيس مدى تكرار فشل الخدمة (How frequently the service fails)."
+    },
+    {
+        q: "MTRS (Mean Time To Restore Service) measures:",
+        options: ["How frequently the service fails.", "How quickly service is restored after a failure.", "The number of users affected.", "The lost revenue."],
+        answer: 1,
+        hint: "MTRS يقيس سرعة استعادة الخدمة (How quickly service is restored)."
+    },
+    {
+        q: "Which metric works best for email services impacting user productivity?",
+        options: ["User outage minutes.", "Number of lost transactions.", "Server CPU load.", "Disk space."],
+        answer: 0,
+        hint: "دقائق انقطاع المستخدم (User outage minutes)."
+    },
+
+    // Business Analysis
+    {
+        q: "What is the difference between Utility and Warranty requirements in Business Analysis?",
+        options: ["Utility = Functional; Warranty = Non-functional.", "Utility = Non-functional; Warranty = Functional.", "Utility = Cost; Warranty = Speed.", "They are the same."],
+        answer: 0,
+        hint: "المنفعة (Utility) وظيفية، والضمان (Warranty) غير وظيفي."
+    },
+    {
+        q: "Business Analysis is performed primarily by:",
+        options: ["Business Analysts (BAs).", "Service Desk.", "Users.", "Technicians."],
+        answer: 0,
+        hint: "يقوم بها محللو الأعمال (Business Analysts)."
+    },
+
+    // Capacity and Performance
+    {
+        q: "Service performance depends on:",
+        options: ["Service capacity.", "Service color.", "Service name.", "Service desk."],
+        answer: 0,
+        hint: "يعتمد أداء الخدمة على سعة الخدمة (Service capacity)."
+    },
+    {
+        q: "Which activity is part of Capacity and Performance Management?",
+        options: ["Demand forecasting.", "Code writing.", "Hiring staff.", "Drafting contracts."],
+        answer: 0,
+        hint: "التنبؤ بالطلب (Demand forecasting) جزء من هذه الممارسة."
+    },
+
+    // Change Control
+    {
+        q: "What defines a 'Standard Change'?",
+        options: ["High risk, needs board approval.", "Low-risk, pre-authorized, well understood.", "Urgent, needs rapid action.", "A change to the strategy."],
+        answer: 1,
+        hint: "التغيير القياسي: منخفض المخاطر، ومصرح به مسبقاً (Low-risk, pre-authorized)."
+    },
+    {
+        q: "Who authorizes an 'Emergency Change'?",
+        options: ["A separate change authority (e.g. ECAB) with senior managers.", "The service desk.", "The user.", "Automated system."],
+        answer: 0,
+        hint: "سلطة تغيير منفصلة (مثل ECAB) تتضمن كبار المديرين."
+    },
+    {
+        q: "What is a 'Change Schedule' used for?",
+        options: ["To plan changes, assist communication, and avoid conflicts.", "To track employee holidays.", "To schedule lunch.", "To record incidents."],
+        answer: 0,
+        hint: "يستخدم لتخطيط التغييرات وتجنب التعارضات (Avoid conflicts)."
+    },
+
+    // Incident Management
+    {
+        q: "What is the primary purpose of Incident Management?",
+        options: ["To find the root cause.", "To restore normal service operation as quickly as possible.", "To punish the user.", "To write a report."],
+        answer: 1,
+        hint: "الغرض هو استعادة التشغيل الطبيعي للخدمة (Restore normal service) بأسرع وقت."
+    },
+    {
+        q: "What is 'Swarming' in Incident Management?",
+        options: ["Many stakeholders working together initially to identify who is best placed to continue.", "Bees attacking the server.", "Sending the incident to everyone via email.", "Ignoring the incident."],
+        answer: 0,
+        hint: "الاحتشاد (Swarming) هو عمل العديد من أصحاب المصلحة معاً في البداية."
+    },
+
+    // IT Asset Management
+    {
+        q: "What is an IT Asset?",
+        options: ["Any financially valuable component contributing to IT product/service.", "Just hardware.", "Just software.", "Any configuration item."],
+        answer: 0,
+        hint: "أي مكون ذو قيمة مالية (Financially valuable)."
+    },
+    {
+        q: "IT Asset Management (ITAM) is specifically aimed at:",
+        options: ["Managing lifecycles and total costs of IT equipment/infrastructure.", "Fixing bugs.", "Creating users.", "Monitoring networks."],
+        answer: 0,
+        hint: "تهدف لإدارة دورة الحياة والتكاليف الإجمالية (Lifecycles and total costs)."
+    },
+
+    // Monitoring and Event Management
+    {
+        q: "What is an 'Event'?",
+        options: ["Any change of state that has significance for management.", "A party.", "A calendar entry.", "A major failure only."],
+        answer: 0,
+        hint: "أي تغيير في الحالة (Change of state) ذو أهمية للإدارة."
+    },
+    {
+        q: "Which type of monitoring involves tools polling CIs?",
+        options: ["Active monitoring.", "Passive monitoring.", "Lazy monitoring.", "Random monitoring."],
+        answer: 0,
+        hint: "المراقبة النشطة (Active monitoring)."
+    },
+    {
+        q: "An 'Exception' event indicates:",
+        options: ["A breach to an established norm (e.g., SLA breach).", "Everything is fine.", "Information only.", "Warning only."],
+        answer: 0,
+        hint: "الاستثناء يشير إلى خرق (Breach) لمعيار محدد."
+    },
+
+    // Problem Management
+    {
+        q: "What is the difference between an Incident and a Problem?",
+        options: ["Incident = interruption; Problem = cause.", "Incident = cause; Problem = interruption.", "They are the same.", "Problem is just a big incident."],
+        answer: 0,
+        hint: "الحادث هو انقطاع (Interruption)، والمشكلة هي السبب (Cause)."
+    },
+    {
+        q: "A 'Known Error' is:",
+        options: ["A problem that has been analysed but not yet resolved.", "A new incident.", "A resolved problem.", "A mistake in the manual."],
+        answer: 0,
+        hint: "خطأ معروف: مشكلة تم تحليلها ولكن لم تُحل بعد (Analysed but not resolved)."
+    },
+    {
+        q: "A 'Workaround' is:",
+        options: ["A permanent fix.", "A solution that reduces impact when full resolution is not available.", "Avoiding work.", "A standard change."],
+        answer: 1,
+        hint: "الحل المؤقت (Workaround) يقلل الأثر عند عدم توفر حل كامل."
+    },
+
+    // Release Management
+    {
+        q: "The purpose of Release Management is to:",
+        options: ["Make new and changed services/features available for use.", "Move code to servers.", "Fix bugs.", "Plan projects."],
+        answer: 0,
+        hint: "جعل الخدمات متاحة للاستخدام (Available for use)."
+    },
+    {
+        q: "What are 'Blue/Green releases'?",
+        options: ["Using two mirrored production environments to switch users to new functionality.", "Releasing colorful software.", "Releasing only on weekends.", "Releasing to managers first."],
+        answer: 0,
+        hint: "استخدام بيئتي إنتاج متطابقتين (Two mirrored production environments)."
+    },
+
+    // Service Catalogue Management
+    {
+        q: "The Service Catalogue provides a single source of consistent information on:",
+        options: ["All services and service offerings.", "All employees.", "All assets.", "All bugs."],
+        answer: 0,
+        hint: "مصدر واحد للمعلومات عن جميع الخدمات (All services)."
+    },
+    {
+        q: "A 'Request Catalogue' is a view of the service catalogue focused on:",
+        options: ["Service requests for existing and new services available to the user.", "Internal technical details.", "Financial costs.", "Archived services."],
+        answer: 0,
+        hint: "يركز على طلبات الخدمة (Service requests) المتاحة للمستخدم."
+    },
+
+    // Service Configuration Management
+    {
+        q: "What is a 'Configuration Item' (CI)?",
+        options: ["Any component that needs to be managed to deliver an IT service.", "Only hardware.", "Only software.", "Only documents."],
+        answer: 0,
+        hint: "أي مكون يحتاج للإدارة لتسليم الخدمة (Managed to deliver IT service)."
+    },
+    {
+        q: "The high-level view of how CIs interact is often called:",
+        options: ["Service map or service model.", "Asset register.", "Spreadsheet.", "Network diagram."],
+        answer: 0,
+        hint: "خريطة الخدمة أو نموذج الخدمة (Service map/model)."
+    },
+
+    // Service Continuity Management
+    {
+        q: "What is RTO (Recovery Time Objective)?",
+        options: ["Maximum acceptable period before lack of business functionality severely impacts organization.", "The point to which data must be restored.", "The time to backup.", "The cost of recovery."],
+        answer: 0,
+        hint: "الحد الأقصى المقبول للوقت (Maximum acceptable period) قبل التأثير الشديد."
+    },
+    {
+        q: "What is RPO (Recovery Point Objective)?",
+        options: ["The point to which information must be restored (data loss tolerance).", "The time to recover.", "The location of recovery.", "The person recovering."],
+        answer: 0,
+        hint: "النقطة التي يجب استعادة البيانات إليها (Point to which information must be restored)."
+    },
+
+    // Service Design
+    {
+        q: "Service Design focuses on products and services that are:",
+        options: ["Fit for purpose and fit for use.", "Cheap and fast.", "Only technical.", "Only beautiful."],
+        answer: 0,
+        hint: "ملائمة للغرض (Fit for purpose) وملائمة للاستخدام (Fit for use)."
+    },
+    {
+        q: "Which approach accelerates innovation in Service Design?",
+        options: ["Design Thinking.", "Waterfall.", "Bureaucracy.", "Cost cutting."],
+        answer: 0,
+        hint: "التفكير التصميمي (Design Thinking)."
+    },
+
+    // Service Desk
+    {
+        q: "The Service Desk should be the:",
+        options: ["Entry point and single point of contact for users.", "Last resort.", "Technical experts only.", "Complaint department."],
+        answer: 0,
+        hint: "نقطة الدخول ونقطة الاتصال الوحيدة (Single point of contact) للمستخدمين."
+    },
+    {
+        q: "Modern Service Desks focus on:",
+        options: ["'People and business' rather than just technical issues.", "Fixing hardware.", "Answering phones fast.", "Ignoring users."],
+        answer: 0,
+        hint: "التركيز على الناس والأعمال (People and business)."
+    },
+
+    // Service Level Management
+    {
+        q: "What is the 'Watermelon SLA' effect?",
+        options: ["SLA metrics appear green (good) but customer satisfaction is red (bad).", "SLAs are sweet.", "SLAs are green inside.", "SLAs are hard."],
+        answer: 0,
+        hint: "المقاييس خضراء ظاهرياً لكن رضا العميل أحمر/سيء (Green outside, red inside)."
+    },
+    {
+        q: "SLAs should relate to:",
+        options: ["Defined outcomes, not just operational metrics.", "Only uptime.", "Only speed.", "The provider's opinion."],
+        answer: 0,
+        hint: "يجب أن ترتبط بالنتائج المحددة (Defined outcomes)."
+    },
+
+    // Service Request Management
+    {
+        q: "A Service Request is:",
+        options: ["A request for a pre-defined, pre-agreed service action.", "An incident.", "A major change.", "A complaint only."],
+        answer: 0,
+        hint: "طلب لإجراء خدمة محدد مسبقاً ومتفق عليه (Pre-defined, pre-agreed)."
+    },
+    {
+        q: "Service requests should be:",
+        options: ["Standardized and automated where possible.", "Manual.", "Complex.", "Ad-hoc."],
+        answer: 0,
+        hint: "يجب أن تكون موحدة ومؤتمتة (Standardized and automated)."
+    },
+
+    // Service Validation and Testing
+    {
+        q: "Service Validation focuses on establishing:",
+        options: ["Acceptance criteria.", "New code.", "Hardware specs.", "Budgets."],
+        answer: 0,
+        hint: "التركيز على معايير القبول (Acceptance criteria)."
+    },
+    {
+        q: "Unit testing checks:",
+        options: ["A single system component.", "The whole system.", "The user experience.", "Compliance."],
+        answer: 0,
+        hint: "فحص مكون نظام واحد (Single system component)."
+    },
+
+    // --- TECHNICAL MANAGEMENT PRACTICES ---
+
+    // Deployment Management
+    {
+        q: "The purpose of Deployment Management is to:",
+        options: ["Move new/changed hardware, software, etc. to live environments.", "Make services available for use.", "Write code.", "Design hardware."],
+        answer: 0,
+        hint: "نقل المكونات الجديدة/المغيرة إلى البيئات الحية (Move to live environments)."
+    },
+    {
+        q: "In 'Phased deployment':",
+        options: ["Components are deployed to part of the production environment at a time.", "All targets at once.", "Users download software.", "Components are never deployed."],
+        answer: 0,
+        hint: "النشر لجزء من بيئة الإنتاج في كل مرة (Part of the environment)."
+    },
+
+    // Infrastructure and Platform Management
+    {
+        q: "Which cloud model allows the consumer to use applications without managing underlying infrastructure?",
+        options: ["SaaS (Software as a Service).", "PaaS.", "IaaS.", "Private Cloud."],
+        answer: 0,
+        hint: "البرمجيات كخدمة (SaaS)."
+    },
+    {
+        q: "Which cloud model gives the consumer control over deployed applications but not the infrastructure?",
+        options: ["PaaS (Platform as a Service).", "SaaS.", "IaaS.", "Public Cloud."],
+        answer: 0,
+        hint: "المنصة كخدمة (PaaS)."
+    },
+
+    // Software Development and Management
+    {
+        q: "Software Development and Management ensures applications meet needs in terms of:",
+        options: ["Functionality, reliability, maintainability, compliance, auditability.", "Price only.", "Speed only.", "Color only."],
+        answer: 0,
+        hint: "الوظيفة، الموثوقية، القابلية للصيانة، الامتثال، القابلية للتدقيق."
+    },
+    {
+        q: "The two generally accepted approaches to software development are:",
+        options: ["Waterfall and Agile.", "Fast and Slow.", "Hard and Soft.", "Internal and External."],
+        answer: 0,
+        hint: "الشلال (Waterfall) والرشيق (Agile)."
+    },
+
+    // --- FILLER / TRICKY / SCENARIO QUESTIONS ---
+    { q: "High-velocity service delivery focuses on:", options: ["Fast delivery, continual analysis, agility.", "Slow and steady.", "Bureaucracy.", "Legacy systems."], answer: 0, hint: "التركيز على التسليم السريع والتحليل المستمر." },
+    { q: "Bi-modal IT involves:", options: ["Combining high-velocity and traditional practices.", "Using two computers.", "Working twice as hard.", "Having two managers."], answer: 0, hint: "الجمع بين الممارسات السريعة والتقليدية." },
+    { q: "Business Architecture looks at capabilities in terms of:", options: ["Alignment with value creation activities.", "Building layout.", "Server specs.", "Software version."], answer: 0, hint: "المواءمة مع أنشطة خلق القيمة." },
+    { q: "Environmental Architecture describes:", options: ["External factors impacting the organization.", "Green offices.", "Recycling.", "Weather."], answer: 0, hint: "العوامل الخارجية المؤثرة على المنظمة." },
+    { q: "The 'Start where you are' principle is relevant to Continual Improvement because:", options: ["You need a baseline.", "You shouldn't improve.", "It is faster.", "It is cheaper."], answer: 0, hint: "تحتاج لخط أساس (Baseline)." },
+    { q: "Swarming is associated with which practice?", options: ["Incident Management.", "Problem Management.", "Change Control.", "Service Design."], answer: 0, hint: "الاحتشاد (Swarming) يرتبط بإدارة الحوادث." },
+    { q: "A 'Change Authority' is:", options: ["The person/group authorizing a change.", "The CEO.", "The Service Desk.", "The User."], answer: 0, hint: "الشخص أو المجموعة التي تصرح بالتغيير." },
+    { q: "Standard changes are:", options: ["Pre-authorized.", "Emergency.", "Normal.", "Major."], answer: 0, hint: "مصرح بها مسبقاً (Pre-authorized)." },
+    { q: "Emergency changes should be:", options: ["Subject to same testing as normal (as far as possible).", "Untested.", "Ignored.", "Standard."], answer: 0, hint: "تخضع لنفس الاختبار قدر الإمكان." },
+    { q: "Problem Management has three phases: Identification, Control, and:", options: ["Error Control.", "Resolution.", "Closure.", "Analysis."], answer: 0, hint: "التحكم في الأخطاء (Error Control)." },
+    { q: "Workarounds are documented in:", options: ["Problem records.", "Incident records only.", "Emails.", "Sticky notes."], answer: 0, hint: "سجلات المشاكل (Problem records)." },
+    { q: "Release management in Agile usually happens:", options: ["After deployment (feature toggles).", "Before deployment.", "Never.", "Once a year."], answer: 0, hint: "غالباً بعد النشر (باستخدام محولات الميزات)." },
+    { q: "Service Level Management requires skills in:", options: ["Relationship management, business liaison.", "Coding.", "Repairing.", "Driving."], answer: 0, hint: "إدارة العلاقات والاتصال التجاري." },
+    { q: "Service Requests include:", options: ["Request for information, access, or resource.", "Major incident.", "Software bug.", "Strategy change."], answer: 0, hint: "طلبات المعلومات أو الوصول أو الموارد." },
+    { q: "Service Desk channels include:", options: ["Phone, Portal, Chat, Email, Walk-in.", "Fax only.", "Mail only.", "Telepathy."], answer: 0, hint: "الهاتف، البوابة، الدردشة، البريد، الحضور الشخصي." },
+    { q: "Virtual Service Desk allows agents to work:", options: ["From multiple locations.", "In one room.", "In VR.", "Without computers."], answer: 0, hint: "من مواقع متعددة (Multiple locations)." },
+    { q: "Infrastructure as Code allows:", options: ["Automated configuration of environments.", "Manual setup.", "Using code as servers.", "No hardware."], answer: 0, hint: "التكوين الآلي للبيئات." },
+    { q: "Disaster Recovery Plans are part of:", options: ["Service Continuity Management.", "Incident Management.", "Problem Management.", "Change Control."], answer: 0, hint: "إدارة استمرارية الخدمة." },
+    { q: "Business Impact Analysis (BIA) identifies:", options: ["Vital Business Functions (VBFs).", "Profit.", "Loss.", "Staff."], answer: 0, hint: "وظائف الأعمال الحيوية (VBFs)." },
+    { q: "Design Thinking includes: Inspiration, Ideation, Prototyping, Implementation, and:", options: ["Evaluation.", "Selling.", "Buying.", "Crying."], answer: 0, hint: "التقييم (Evaluation)." },
+    { q: "Lean UX focuses on:", options: ["Minimum viable increments and feedback.", "Documentation.", "Heavy design.", "Waterfalls."], answer: 0, hint: "الزيادات الدنيا القابلة للتطبيق والتعليقات." },
+    { q: "Shadow IT can be a risk managed by:", options: ["Relationship Management & IT Asset Management.", "Ignoring it.", "Banning it.", "Deployment."], answer: 0, hint: "إدارة العلاقات وإدارة الأصول." },
+    { q: "Cloud 'OPEX' model means:", options: ["Pay-as-you-use.", "Upfront capital.", "Free.", "Fixed cost."], answer: 0, hint: "الدفع حسب الاستخدام (Pay-as-you-use)." },
+    { q: "Blockchain is a:", options: ["Distributed digital ledger.", "New bank.", "Cloud server.", "Password."], answer: 0, hint: "سجل رقمي موزع." },
+    { q: "Shift-left in Service Validation means:", options: ["Testing earlier in the lifecycle.", "Testing later.", "Testing to the left.", "Testing less."], answer: 0, hint: "الاختبار في وقت مبكر من دورة الحياة." },
+    { q: "Can a Service Desk be automated?", options: ["Yes, with bots and portals.", "No, humans only.", "Partially only.", "Never."], answer: 0, hint: "نعم، باستخدام الروبوتات والبوابات." },
+    { q: "Does Problem Management implement the fix?", options: ["No, it initiates Change Control.", "Yes.", "Sometimes.", "Only for small bugs."], answer: 0, hint: "لا، يبدأ التحكم في التغيير." },
+    { q: "ITIL SVS has how many practices?", options: ["34.", "4.", "14.", "7."], answer: 0, hint: "34 ممارسة." }
+];
+
+// Ensure exactly 100 questions
+const quizQuestions = questions.slice(0, 100);
+
+let currentQuestionIndex = 0;
+let score = 0;
+let answered = false;
+
+// DOM Elements
+const questionText = document.getElementById("question-text");
+const optionsContainer = document.getElementById("options-container");
+const hintBox = document.getElementById("hint-box");
+const hintText = document.getElementById("hint-text");
+const nextBtn = document.getElementById("next-btn");
+const submitBtn = document.getElementById("submit-btn");
+const skipBtn = document.getElementById("skip-btn");
+const scoreDisplay = document.getElementById("score-display");
+const countDisplay = document.getElementById("question-count");
+const progressBar = document.getElementById("progress-fill");
+const quizArea = document.getElementById("quiz-area");
+const resultScreen = document.getElementById("result-screen");
+const finalScore = document.getElementById("final-score");
+const finalMessage = document.getElementById("final-message");
+
+function loadQuestion() {
+    answered = false;
+    const currentQ = quizQuestions[currentQuestionIndex];
+    
+    // Reset UI
+    hintBox.style.display = "none";
+    submitBtn.style.display = "inline-block";
+    skipBtn.style.display = "inline-block";
+    nextBtn.style.display = "none";
+    submitBtn.disabled = true;
+    
+    questionText.textContent = `${currentQuestionIndex + 1}. ${currentQ.q}`;
+    countDisplay.textContent = `Q: ${currentQuestionIndex + 1} / ${quizQuestions.length}`;
+    
+    // Progress Bar
+    const progress = ((currentQuestionIndex) / quizQuestions.length) * 100;
+    progressBar.style.width = `${progress}%`;
+
+    // Render Options
+    optionsContainer.innerHTML = "";
+    currentQ.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.classList.add("option-btn");
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(index);
+        optionsContainer.appendChild(btn);
+    });
+}
+
+function selectOption(index) {
+    if(answered) return;
+    
+    const options = document.querySelectorAll(".option-btn");
+    options.forEach(opt => opt.classList.remove("selected"));
+    options[index].classList.add("selected");
+    submitBtn.disabled = false;
+    
+    // Store temporary choice
+    quizQuestions[currentQuestionIndex].userChoice = index;
+}
+
+function submitAnswer() {
+    answered = true;
+    const currentQ = quizQuestions[currentQuestionIndex];
+    const options = document.querySelectorAll(".option-btn");
+    const selectedIndex = currentQ.userChoice;
+
+    if (selectedIndex === currentQ.answer) {
+        options[selectedIndex].classList.add("correct");
+        score++;
+        scoreDisplay.textContent = `Score: ${score}`;
+    } else {
+        options[selectedIndex].classList.add("wrong");
+        options[currentQ.answer].classList.add("correct");
+    }
+
+    // Show Hint
+    hintText.textContent = currentQ.hint;
+    hintBox.style.display = "block";
+
+    // Controls
+    submitBtn.style.display = "none";
+    skipBtn.style.display = "none";
+    nextBtn.style.display = "inline-block";
+    
+    // Disable all options
+    options.forEach(btn => btn.disabled = true);
+}
+
+function skipQuestion() {
+    answered = true;
+    const currentQ = quizQuestions[currentQuestionIndex];
+    
+    const options = document.querySelectorAll(".option-btn");
+    options[currentQ.answer].classList.add("correct");
+    
+    hintText.textContent = currentQ.hint;
+    hintBox.style.display = "block";
+    
+    submitBtn.style.display = "none";
+    skipBtn.style.display = "none";
+    nextBtn.style.display = "inline-block";
+    options.forEach(btn => btn.disabled = true);
+}
+
+function nextQuestion() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < quizQuestions.length) {
+        loadQuestion();
+    } else {
+        showResults();
+    }
+}
+
+function showResults() {
+    quizArea.style.display = "none";
+    resultScreen.style.display = "block";
+    finalScore.textContent = `${score} / ${quizQuestions.length}`;
+    
+    let msg = "";
+    const percentage = (score / quizQuestions.length) * 100;
+    if(percentage >= 65) {
+        msg = "Excellent! You have a strong grasp of ITIL Practices.";
+        finalScore.style.color = "var(--success)";
+    } else {
+        msg = "Keep reviewing the 34 Practices.";
+        finalScore.style.color = "var(--danger)";
+    }
+    finalMessage.textContent = msg;
+    progressBar.style.width = "100%";
+}
+
+// Initialize
+loadQuestion();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ITIL 4 Foundation: Examples of Value Streams - MCQ Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .score-container {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #2c3e50;
+            border-left: 4px solid #3498db;
+        }
+        .question {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 4px solid #3498db;
+            position: relative;
+        }
+        .question-number {
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        .question-text {
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+        .options {
+            margin-bottom: 15px;
+        }
+        .option {
+            margin: 8px 0;
+            padding: 10px;
+            background: #f1f8ff;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+        }
+        .option:hover {
+            background: #e1f0ff;
+        }
+        .option.selected {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+        }
+        .option.correct {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+        .option.incorrect {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+        .hint {
+            background-color: #e8f5e9;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 15px;
+            font-size: 0.95em;
+            color: #155724;
+            display: none;
+        }
+        .hint-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .arabic {
+            direction: rtl;
+            font-family: 'Tahoma', 'Arial', sans-serif;
+            color: #2c3e50;
+            font-size: 1.05em;
+        }
+        .submit-btn {
+            display: block;
+            width: 200px;
+            margin: 30px auto;
+            padding: 12px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .submit-btn:hover {
+            background: #2980b9;
+        }
+        .result {
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .correct {
+            color: #27ae60;
+            background-color: #e8f5e9;
+        }
+        .incorrect {
+            color: #e74c3c;
+            background-color: #fadbd8;
+        }
+        .answer-revealed {
+            margin-left: 10px;
+            font-weight: bold;
+            color: #155724;
+        }
+        .option-letter {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background: #3498db;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 24px;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        .feedback {
+            margin-top: 10px;
+            padding: 8px;
+            border-radius: 5px;
+            font-weight: bold;
+            display: none;
+        }
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+        .explanation {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            font-size: 0.95em;
+            color: #495057;
+            display: none;
+        }
+        .explanation-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <h1>ITIL 4 Foundation: Examples of Value Streams - MCQ Test</h1>
+    <div class="score-container">
+        <div class="progress-container">
+            <span>Answered: <span id="answered-count">0</span>/<span id="total-questions">20</span></span>
+            <span>Score: <span id="current-score">0</span>/20</span>
+        </div>
+    </div>
+    <div id="quiz-container">
+        <!-- Questions will be dynamically inserted here -->
+    </div>
+    <button id="submit-btn" class="submit-btn">Check Final Answers</button>
+    <div id="result" class="result"></div>
+
+    <script>
+        const questions = [
+            {
+                question: "In the incident resolution example (A.1), why was the wireless access point replacement classified as a standard change?",
+                options: [
+                    "Because it required executive approval",
+                    "Because it followed a pre-authorized procedure with low risk",
+                    "Because it involved a third-party vendor",
+                    "Because it required extensive testing before implementation"
+                ],
+                answer: 1,
+                hint: "تم تصنيف استبدال جهاز Wireless Access Point كـ Standard Change لأنه يتبع إجراءات مسبقة التفويض ومنخفضة المخاطر",
+                explanation: "Standard changes are pre-authorized, low-risk changes that follow a documented procedure. In example A.1, the replacement was a standard change because it didn't require additional approval, indicating it was pre-authorized and followed established procedures."
+            },
+            {
+                question: "How does the regulatory change example (A.4) demonstrate the application of the 'Obtain/build' value chain activity?",
+                options: [
+                    "By creating new software code to meet regulatory requirements",
+                    "By purchasing new hardware from suppliers",
+                    "By outsourcing the entire development to a third party",
+                    "By reusing existing software components without modification"
+                ],
+                answer: 0,
+                hint: "نشاط Obtain/Build في مثال التغيير التنظيمي (A.4) يظهر من خلال إنشاء كود برمجي جديد لتلبية المتطلبات التنظيمية",
+                explanation: "The 'Obtain/build' activity involves creating or acquiring service components. In example A.4, software development teams built new code to meet regulatory requirements, which is a clear application of the 'Obtain/build' activity."
+            },
+            {
+                question: "Why is the satisfaction survey important in the incident resolution example (A.1) from a value stream perspective?",
+                options: [
+                    "It provides input to the 'Improve' activity for continual service enhancement",
+                    "It fulfills a contractual obligation with the service provider",
+                    "It serves as documentation for financial billing purposes",
+                    "It replaces the need for technical root cause analysis"
+                ],
+                answer: 0,
+                hint: "استبيان الرضا مهم لأنه يوفر مدخلات لأنشطة التحسين لتحسين الخدمة المستمر",
+                explanation: "The satisfaction survey provides feedback that feeds into the 'Improve' activity of the value chain. This feedback helps identify trends and areas for improvement, demonstrating how value streams incorporate feedback loops for continual enhancement."
+            },
+            {
+                question: "In the new IT service creation example (A.3), how does the use of Minimum Viable Product (MVP) align with ITIL 4 principles?",
+                options: [
+                    "It focuses on progress iteratively with feedback rather than big-bang delivery",
+                    "It reduces the need for stakeholder engagement",
+                    "It eliminates the requirement for warranty considerations",
+                    "It replaces the need for formal project management"
+                ],
+                answer: 0,
+                hint: "استخدام MVP يتماشى مع مبدأ ITIL 4 في تحقيق التقدم بشكل تدريجي مع الملاحظات بدلاً من التسليم الشامل",
+                explanation: "Using MVP aligns with the ITIL 4 principle of 'progress iteratively with feedback'. The example shows how the development team built sufficient functionality for business review and feedback, then reprioritized the backlog based on this input, demonstrating iterative progress with feedback."
+            },
+            {
+                question: "How does the automatic integration and testing process in the regulatory change example (A.4) support value creation?",
+                options: [
+                    "By ensuring code from different teams works together reliably and quickly",
+                    "By eliminating the need for any human intervention in the development process",
+                    "By reducing the number of practices required in the value stream",
+                    "By focusing exclusively on technical rather than business requirements"
+                ],
+                answer: 0,
+                hint: "عملية الدمج والاختبار التلقائية تدعم خلق القيمة من خلال ضمان عمل الكود من فرق مختلفة معاً بشكل موثوق وسريع",
+                explanation: "The automatic integration and testing process (twice daily) ensures that code written by different teams works together reliably. This supports value creation by enabling faster, more reliable delivery of regulatory-compliant software, reducing integration issues and delays."
+            },
+            {
+                question: "In the third-party software issue example (A.2), why was user testing important before making the new software version available?",
+                options: [
+                    "To validate that the solution actually resolves the user's specific issue",
+                    "To fulfill a mandatory regulatory requirement",
+                    "To reduce the workload of second-line support",
+                    "To avoid involving the service desk in the resolution process"
+                ],
+                answer: 0,
+                hint: "كان اختبار المستخدم مهماً للتحقق من أن الحل يحل المشكلة المحددة للمستخدم فعلياً",
+                explanation: "User testing was important to validate that the solution (new software version) actually resolved the user's specific issue (inability to use non-standard characters in room names). This demonstrates the value stream principle of ensuring solutions meet actual user needs rather than just technical requirements."
+            },
+            {
+                question: "How does the feature flag approach in the regulatory change example (A.4) demonstrate a modern value stream practice?",
+                options: [
+                    "It enables controlled release of functionality without deployment changes",
+                    "It eliminates the need for change control processes",
+                    "It reduces the importance of service validation and testing",
+                    "It focuses exclusively on technical implementation rather than business value"
+                ],
+                answer: 0,
+                hint: "نهج Feature Flag يمكّن من إطلاق وظائف بشكل خاضع للرقابة دون تغييرات في النشر",
+                explanation: "The feature flag approach allows new functionality to be released by simply enabling it (setting a flag), without requiring a new deployment. This demonstrates a modern value stream practice that decouples release from deployment, enabling more flexible and controlled delivery of value to users."
+            },
+            {
+                question: "Why is configuration data used to drive deployment automatically in the regulatory change example (A.4)?",
+                options: [
+                    "To ensure deployments are consistent, reliable, and don't require manual updates",
+                    "To eliminate the need for service configuration management practices",
+                    "To reduce the number of people involved in the deployment process",
+                    "To focus exclusively on technical rather than business requirements"
+                ],
+                answer: 0,
+                hint: "يتم استخدام بيانات التهيئة لتشغيل النشر تلقائياً لضمان أن تكون عمليات النشر متسقة وموثوقة ولا تتطلب تحديثات يدوية",
+                explanation: "Using configuration data to drive deployment automatically ensures consistency, reliability, and eliminates the need for manual updates to configuration records. This demonstrates how modern value streams automate processes to reduce errors and increase efficiency."
+            },
+            {
+                question: "In the incident resolution example (A.1), how does the involvement of multiple practices demonstrate the service value chain concept?",
+                options: [
+                    "It shows that value streams integrate multiple practices to deliver value",
+                    "It indicates that incident management alone is insufficient for resolution",
+                    "It proves that more practices always lead to better outcomes",
+                    "It demonstrates the need to replace the service value chain with simpler models"
+                ],
+                answer: 0,
+                hint: "مشاركة ممارسات متعددة تظهر أن Value Streams تدمج ممارسات متعددة لتقديم القيمة",
+                explanation: "The involvement of multiple practices (incident management, change control, service configuration management, IT asset management, etc.) in resolving a single incident demonstrates how the service value chain integrates various practices to deliver value. This shows that value streams are not linear processes but integrated activities that combine multiple practices."
+            },
+            {
+                question: "How does the new IT service creation example (A.3) demonstrate the 'Engage' value chain activity beyond initial requirements gathering?",
+                options: [
+                    "Through ongoing collaboration between developers and users during iterative releases",
+                    "By limiting stakeholder involvement to the initial planning phase",
+                    "By focusing exclusively on technical specifications rather than business needs",
+                    "By replacing human engagement with automated tools"
+                ],
+                answer: 0,
+                hint: "يظهر نشاط Engage من خلال التعاون المستمر بين المطورين والمستخدمين أثناء الإصدارات التكرارية",
+                explanation: "The 'Engage' activity continues beyond initial requirements through ongoing collaboration between the software development team and users during iterative releases. This demonstrates that engagement is not a one-time activity but an ongoing process throughout the value stream."
+            },
+            {
+                question: "Why is the service portal important in the third-party software issue example (A.2)?",
+                options: [
+                    "It enables self-service and reduces dependency on support staff",
+                    "It eliminates the need for any testing before software installation",
+                    "It replaces the need for supplier management practices",
+                    "It focuses exclusively on technical rather than user experience"
+                ],
+                answer: 0,
+                hint: "Service Portal مهم لأنه يمكن المستخدم من الخدمة الذاتية ويقلل الاعتماد على موظفي الدعم",
+                explanation: "The service portal enables self-service by allowing users to install the new software version themselves. This reduces dependency on support staff and empowers users, demonstrating how value streams can incorporate self-service to improve efficiency and user experience."
+            },
+            {
+                question: "In the regulatory change example (A.4), how does the communication plan support value creation?",
+                options: [
+                    "By ensuring all relevant stakeholders are informed and aligned throughout the process",
+                    "By reducing the number of people involved in the implementation",
+                    "By focusing exclusively on technical communication rather than business impact",
+                    "By replacing the need for formal project management"
+                ],
+                answer: 0,
+                hint: "خطة الاتصال تدعم خلق القيمة من خلال ضمان إعلام جميع أصحاب المصلحة المعنيين ومواءمتهم طوال العملية",
+                explanation: "The communication plan ensures all relevant stakeholders are informed and aligned throughout the implementation process. This supports value creation by preventing misunderstandings, ensuring timely input, and maintaining stakeholder buy-in, which are critical for successful regulatory compliance."
+            },
+            {
+                question: "How does the incident resolution example (A.1) demonstrate that value streams are not rigid procedures?",
+                options: [
+                    "By showing how multiple practices are flexibly combined based on the specific situation",
+                    "By following a strict, predefined incident management procedure step-by-step",
+                    "By eliminating the need for human judgment in the resolution process",
+                    "By focusing exclusively on technical rather than business impact"
+                ],
+                answer: 0,
+                hint: "يظهر المثال أن Value Streams ليست إجراءات صارمة من خلال الجمع المرن بين ممارسات متعددة بناءً على الوضع المحدد",
+                explanation: "The incident resolution example demonstrates that value streams are not rigid procedures by showing how multiple practices are flexibly combined based on the specific situation. The text explicitly states that the incident 'can't be resolved by simply mechanically following the steps of a predetermined incident management procedure,' highlighting the need for adaptive application of practices."
+            },
+            {
+                question: "Why is the continual improvement register important in the regulatory change example (A.4)?",
+                options: [
+                    "It captures improvement opportunities for future implementation",
+                    "It replaces the need for any further project management",
+                    "It focuses exclusively on technical rather than process improvements",
+                    "It eliminates the need for stakeholder engagement after project closure"
+                ],
+                answer: 0,
+                hint: "Continual Improvement Register مهم لأنه يلتقط فرص التحسين للتنفيذ المستقبلي",
+                explanation: "The continual improvement register captures improvement opportunities identified during project review for future implementation. This demonstrates how value streams incorporate feedback and learning for ongoing enhancement, ensuring that lessons learned are not lost after project completion."
+            },
+            {
+                question: "In the new IT service creation example (A.3), how do detailed warranty requirements contribute to value?",
+                options: [
+                    "By ensuring the service meets agreed standards for availability, security, and performance",
+                    "By eliminating the need for utility requirements",
+                    "By focusing exclusively on technical specifications rather than business needs",
+                    "By reducing the need for ongoing support after implementation"
+                ],
+                answer: 0,
+                hint: "متطلبات الضمان التفصيلية تساهم في القيمة من خلال ضمان أن الخدمة تلبي المعايير المتفق عليها للتوافر والأمن والأداء",
+                explanation: "Detailed warranty requirements ensure the service meets agreed standards for availability, security, capacity, and continuity. This contributes to value by establishing clear expectations for service reliability and performance, which are essential for business confidence in the new service."
+            },
+            {
+                question: "How does the use of configuration data to drive deployment in example A.4 demonstrate integration between practices?",
+                options: [
+                    "It shows how service configuration management enables deployment management",
+                    "It eliminates the need for service configuration management practices",
+                    "It reduces the importance of deployment management in the value stream",
+                    "It focuses exclusively on technical rather than business integration"
+                ],
+                answer: 0,
+                hint: "يظهر استخدام بيانات التهيئة لتشغيل النشر كيف تمكّن ممارسة Service Configuration Management من ممارسة Deployment Management",
+                explanation: "Using configuration data to drive deployment demonstrates integration between service configuration management and deployment management practices. The accurate configuration data enables automated, reliable deployments, showing how practices work together in the value stream rather than in isolation."
+            },
+            {
+                question: "Why is the monthly service performance meeting important in the new IT service example (A.3)?",
+                options: [
+                    "It provides a regular forum for identifying improvement opportunities and ensuring ongoing value",
+                    "It replaces the need for any other form of service monitoring",
+                    "It focuses exclusively on technical metrics rather than business outcomes",
+                    "It eliminates the need for relationship management after implementation"
+                ],
+                answer: 0,
+                hint: "اجتماع أداء الخدمة الشهري مهم لأنه يوفر منتدى منتظم لتحديد فرص التحسين وضمان القيمة المستمرة",
+                explanation: "The monthly service performance meeting provides a regular forum for discussing service performance and identifying improvement opportunities. This ensures ongoing value by maintaining alignment between service delivery and business needs, demonstrating the continuous nature of value streams beyond initial implementation."
+            },
+            {
+                question: "In the third-party software issue example (A.2), how does checking the vendor contract demonstrate good practice?",
+                options: [
+                    "It ensures compliance with contractual terms before implementing a solution",
+                    "It replaces the need for technical testing of the software patch",
+                    "It eliminates the need for user involvement in the resolution process",
+                    "It focuses exclusively on legal rather than technical considerations"
+                ],
+                answer: 0,
+                hint: "التحقق من عقد المورد يضمن الامتثال للشروط التعاقدية قبل تنفيذ الحل",
+                explanation: "Checking the vendor contract ensures compliance with contractual terms (such as support entitlements or patching rights) before implementing a solution. This demonstrates good practice by considering contractual obligations as part of the resolution process, preventing potential legal or financial issues."
+            },
+            {
+                question: "How does the incident resolution example (A.1) illustrate the concept that value is co-created with stakeholders?",
+                options: [
+                    "By involving the warehouse manager in reporting, verifying resolution, and providing feedback",
+                    "By focusing exclusively on technical resolution without business input",
+                    "By eliminating the need for stakeholder communication after resolution",
+                    "By replacing human stakeholders with automated systems"
+                ],
+                answer: 0,
+                hint: "يوضح المثال مفهوم أن القيمة تُخلق بالمشاركة مع أصحاب المصلحة من خلال إشراك مدير المستودع في الإبلاغ والتحقق من الحل وتوفير الملاحظات",
+                explanation: "The incident resolution example illustrates co-creation of value by involving the warehouse manager throughout the process: reporting the issue, verifying resolution, and providing feedback through the satisfaction survey. This demonstrates that value is not just delivered to stakeholders but co-created with them through active participation."
+            },
+            {
+                question: "Why is the business impact (risk of missing deadlines) important in prioritizing the WiFi incident in example A.1?",
+                options: [
+                    "It connects technical issues to business outcomes, enabling appropriate prioritization",
+                    "It replaces the need for technical diagnosis of the root cause",
+                    "It focuses exclusively on financial rather than operational impact",
+                    "It eliminates the need for standard change procedures"
+                ],
+                answer: 0,
+                hint: "التأثير على العمل (خطر تفويت المواعيد النهائية) مهم لأنه يربط المشكلات التقنية بالنتائج التجارية، مما يمكّن من تحديد الأولويات المناسبة",
+                explanation: "The business impact (risk of missing deadlines) is important because it connects the technical issue (WiFi failure) to business outcomes. This enables appropriate prioritization based on business value rather than just technical severity, demonstrating how value streams focus on business outcomes rather than just technical activities."
+            }
+        ];
+
+        let score = 0;
+        let answeredCount = 0;
+
+        // Function to update score display
+        function updateScoreDisplay() {
+            document.getElementById('answered-count').textContent = answeredCount;
+            document.getElementById('current-score').textContent = score;
+        }
+
+        // Function to render the quiz
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            
+            questions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.innerHTML = `
+                    <div class="question-number">Question ${index + 1} of ${questions.length}</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options">
+                        ${q.options.map((option, optIndex) => `
+                            <div class="option" data-question="${index}" data-option="${optIndex}">
+                                <span class="option-letter">${String.fromCharCode(65 + optIndex)}</span>
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="hint">
+                        <div class="hint-title">Hint:</div>
+                        <div class="arabic">${q.hint}</div>
+                    </div>
+                    <div class="explanation">
+                        <div class="explanation-title">Explanation:</div>
+                        <div>${q.explanation}</div>
+                    </div>
+                    <div class="feedback"></div>
+                `;
+                container.appendChild(questionDiv);
+            });
+            
+            // Add event listeners to options
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionIndex = this.dataset.question;
+                    const options = document.querySelectorAll(`.option[data-question="${questionIndex}"]`);
+                    const feedback = this.closest('.question').querySelector('.feedback');
+                    const hint = this.closest('.question').querySelector('.hint');
+                    const explanation = this.closest('.question').querySelector('.explanation');
+                    
+                    // Remove selected class from all options in this question
+                    options.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    
+                    // Show hint and explanation
+                    hint.style.display = 'block';
+                    explanation.style.display = 'block';
+                    
+                    // Check if this is the first time answering this question
+                    const isAlreadyAnswered = this.closest('.question').dataset.answered;
+                    if (!isAlreadyAnswered) {
+                        answeredCount++;
+                        this.closest('.question').dataset.answered = "true";
+                    }
+                    
+                    const selectedAnswer = parseInt(this.dataset.option);
+                    const correctAnswer = questions[questionIndex].answer;
+                    
+                    // Clear previous feedback
+                    feedback.className = 'feedback';
+                    feedback.textContent = '';
+                    
+                    // Check if answer is correct
+                    if (selectedAnswer === correctAnswer) {
+                        if (!isAlreadyAnswered) {
+                            score++;
+                        }
+                        feedback.className = 'feedback correct';
+                        feedback.textContent = '✓ Correct!';
+                        this.classList.add('correct');
+                    } else {
+                        feedback.className = 'feedback incorrect';
+                        feedback.textContent = '✗ Incorrect!';
+                        this.classList.add('incorrect');
+                        
+                        // Show correct answer
+                        const correctOption = document.querySelector(`.option[data-question="${questionIndex}"][data-option="${correctAnswer}"]`);
+                        correctOption.classList.add('correct');
+                    }
+                    
+                    updateScoreDisplay();
+                });
+            });
+            
+            // Set total questions count
+            document.getElementById('total-questions').textContent = questions.length;
+            updateScoreDisplay();
+        }
+
+        // Function to check all answers
+        document.getElementById('submit-btn').addEventListener('click', function() {
+            // Ensure all questions are answered
+            questions.forEach((q, index) => {
+                const questionDiv = document.querySelectorAll('.question')[index];
+                const isAnswered = questionDiv.dataset.answered;
+                const feedback = questionDiv.querySelector('.feedback');
+                const hint = questionDiv.querySelector('.hint');
+                const explanation = questionDiv.querySelector('.explanation');
+                
+                if (!isAnswered) {
+                    answeredCount++;
+                    questionDiv.dataset.answered = "true";
+                    
+                    // Show correct answer
+                    const correctOption = document.querySelector(`.option[data-question="${index}"][data-option="${q.answer}"]`);
+                    correctOption.classList.add('correct');
+                    correctOption.innerHTML += ' <span class="answer-revealed">(Correct Answer)</span>';
+                    
+                    feedback.className = 'feedback incorrect';
+                    feedback.textContent = '✗ Unanswered!';
+                    hint.style.display = 'block';
+                    explanation.style.display = 'block';
+                }
+            });
+            
+            updateScoreDisplay();
+            
+            // Display final result
+            const resultDiv = document.getElementById('result');
+            const percentage = Math.round((score / questions.length) * 100);
+            resultDiv.textContent = `Final Score: ${score} out of ${questions.length} (${percentage}%)`;
+            resultDiv.className = 'result ' + (percentage >= 70 ? 'correct' : 'incorrect');
+            resultDiv.style.display = 'block';
+            
+            // Disable submit button
+            this.disabled = true;
+        });
+
+        // Initialize the quiz
+        renderQuiz();
+    </script>
+</body>
+</html>
+
